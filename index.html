@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Session Medication &amp; Supplement Organizer</title>
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:; font-src 'none'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' blob: data: https://api.ods.od.nih.gov https://world.openfoodfacts.org https://api.fda.gov">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:; font-src 'none'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' blob: data: https://api.ods.od.nih.gov https://world.openfoodfacts.org https://api.fda.gov https://api.upcitemdb.com">
 <meta name="claude:search" content="A privacy-first organizer for prescription medications and dietary supplements. Everything stays in temporary browser memory and disappears on refresh. Add items by barcode or by hand, browse ingredient education links, and build appointment reports. High-contrast, large-text design for older adults.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -8,11 +8,12 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--ink:#eef2f4;--mut:#b4c0c8;--line:#3b4a55;--card:#18232b;--acc:#8cc8e8;--on:#08202e;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}}
 :root[data-theme="dark"]{--bg:#10181e;--ink:#eef2f4;--mut:#b4c0c8;--line:#3b4a55;--card:#18232b;--acc:#8cc8e8;--on:#08202e;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;margin:.2em 0 .5em}h1{font-size:1.7rem}h2{font-size:1.45rem}h3{font-size:1.2rem}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:2px solid var(--line)}
-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
-main{max-width:980px;margin:0 auto;padding:20px}footer{max-width:980px;margin:0 auto;padding:20px;color:var(--mut);font-size:.9rem}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px var(--g);border-bottom:2px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--g);border-bottom:1px solid var(--line)}
+:root{--g:max(16px,calc((100% - 720px)/2))}
+main{max-width:752px;margin:0 auto;padding:20px 16px}footer{max-width:752px;margin:0 auto;padding:20px 16px;color:var(--mut);font-size:.9rem}
 button,select,input,textarea{font:inherit;color:var(--ink)}
 button{min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid var(--acc);background:var(--card);cursor:pointer;font-weight:600}
 button.p,nav button[aria-current=page]{background:var(--acc);color:var(--on)}button.big{min-height:76px;font-size:1.15rem;flex:1 1 220px}
@@ -20,7 +21,7 @@ button.d{border-color:var(--badT);color:var(--badT)}
 input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card)}
 textarea{min-height:90px}label{display:block;font-weight:600;margin:12px 0 4px}
 summary{padding:10px 0;min-height:48px;cursor:pointer}
-:focus-visible{outline:4px solid #e08a00;outline-offset:2px}
+:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{font-size:2rem;font-family:Georgia,serif;font-weight:700}
@@ -30,31 +31,40 @@ p.warn,p.ok,p.bad,div.warn,div.ok,div.bad{padding:10px 14px;border-radius:8px}di
 dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 14px;margin:8px 0}dt{font-weight:700;color:var(--mut)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}dl.lk{display:block}dl.lk dt{margin-top:10px}dl.lk dd{display:block;margin-top:2px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 18px}.pic{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line)}
 pre.rep{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:16px;border-radius:8px}
-label.tag{cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:2px solid var(--acc);border-radius:10px;background:var(--card);font-size:1rem;font-weight:600}label.tag:focus-within{outline:4px solid #e08a00}.vh{position:absolute;opacity:0;width:1px;height:1px;min-height:0}a{color:var(--acc)}small,.mut{color:var(--mut)}video{max-width:100%;border-radius:8px}
+label.tag{cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:2px solid var(--acc);border-radius:10px;background:var(--card);font-size:1rem;font-weight:600}label.tag:focus-within{outline:4px solid var(--acc);outline-offset:3px}label.tag.p{background:var(--acc);color:var(--on);border-color:var(--acc)}#clr{margin-left:auto}@media(min-width:481px){header h1{font-size:1.55rem}}.quiet{color:var(--mut);font-size:.95rem;margin:2px 0 10px}.vh{position:absolute;opacity:0;width:1px;height:1px;min-height:0}a{color:var(--acc)}small,.mut{color:var(--mut)}video{max-width:100%;border-radius:8px}
 @media(max-width:480px){header{padding:10px 12px;gap:8px}header h1{font-size:1.3rem}header small{font-size:.85rem}
 nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:thin}nav button{flex:0 0 auto;min-height:44px;padding:6px 12px;font-size:.95rem}nav::-webkit-scrollbar{height:5px}nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 main{padding:14px 12px}#live{padding:0 12px}footer{padding:16px 12px}.card{padding:14px 12px}
 .two{grid-template-columns:1fr;gap:0}
 .found{padding:12px}.found a[href]{display:inline-block;padding:10px 2px;min-height:44px}}
+html[data-text="big"]{font-size:125%}
+html[data-contrast="high"]{--bg:#fff;--ink:#000;--mut:#222;--line:#5b6770;--card:#fff;--acc:#0a3d62;--on:#fff;--warn:#fff1cc;--warnT:#3f2a00;--ok:#e1f2e4;--okT:#0f3d16;--bad:#fbe4e1;--badT:#6b150c}
+@media(prefers-color-scheme:dark){:root[data-contrast="high"]:not([data-theme="light"]){--bg:#000;--ink:#fff;--mut:#e6edf2;--line:#8a9aa6;--card:#0d141a;--acc:#a8dcf5;--on:#00131f;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}}
+:root[data-contrast="high"][data-theme="dark"]{--bg:#000;--ink:#fff;--mut:#e6edf2;--line:#8a9aa6;--card:#0d141a;--acc:#a8dcf5;--on:#00131f;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}
+.skip{position:absolute;left:-9999px;top:0;z-index:99;background:var(--acc);color:var(--on);padding:10px 16px;border-radius:0 0 8px 0}.skip:focus{left:0}
+ul.ings{list-style:none;margin:0;padding:0}ul.ings li{padding:2px 0}
+table.tbl{width:100%;border-collapse:collapse;margin:6px 0}table.tbl th,table.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}table.tbl th{font-size:.9rem}
+#vid{display:block;width:100%;max-height:60vh;background:#000;cursor:crosshair}
 @media print{header,nav,footer,.np{display:none!important}body{background:#fff;color:#000}pre.rep{border:0;color:#000;background:#fff}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div><h1 style="margin:0">Medication &amp; Supplement Organizer</h1><small>Temporary session · nothing is saved</small></div><button id="clr" data-a="ask" class="d">Clear Session Data</button></header>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div><h1 style="margin:0">Medication &amp; Supplement Organizer</h1><small>Temporary session · nothing is stored</small></div><button id="clr" data-a="ask" class="d" aria-label="Clear session data">Clear data</button></header>
 <nav id="nav" aria-label="Main"></nav>
 <main id="main" tabindex="-1"></main>
-<div id="live" role="status" aria-live="polite" style="max-width:980px;margin:0 auto;padding:0 20px"></div>
-<footer>Educational information is provided for general reference. Discuss questions about medications and supplements with a qualified healthcare professional. This tool does not diagnose, recommend, or check interactions.</footer>
+<div id="live" class="vh" role="status" aria-live="polite"></div>
+<footer>Educational reference only. Not medical advice.</footer>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10),DISC="Educational information is provided for general reference. Discuss questions about medications and supplements with a qualified healthcare professional.";
-const NOTICE="Your information is temporary and is not saved. Closing or refreshing this page will erase your current inventory. Generate and download any reports you want to keep before leaving.";
+const NOTICE="Your information is temporary and is not saved by this page. Closing or refreshing the page will erase your current inventory. Save a report or a list file before you leave if you want a copy.";
 const FIELDS=[["name","Name","t"],["brand","Brand","t"],["manufacturer","Maker","t"],["amount","Strength or serving size","t"],["dose","How much you take","t"],["directions","Directions","a"],["frequency","How often","t"],["time","When you take it","t"],["code","Barcode or NDC","t"],["ingredients","Active ingredients","a"],["other","Other ingredients","a"],["start","Started","d"],["end","Stopped","d"],["notes","Notes","a"]];
 const MAIN=["name","amount","dose","frequency","time","directions","ingredients"],MORE=["brand","manufacturer","code","other","start","end","notes"];
 const DL={dose:["1 tablet","2 tablets","1 capsule","2 capsules","1 softgel","2 softgels","1 teaspoon","5 mL","10 mL","1 drop","1 patch","1 puff"],frequency:["Once daily","Twice daily","Three times daily","Every other day","Twice a week","Once a week","As needed"],time:["Morning","Midday","Evening","Bedtime","With breakfast","With dinner","With food"]};
 const domSrc=it=>{const c={};FIELDS.forEach(([k])=>{if(String(it.f[k]||"").trim()){const v=it.p[k]||"Not available";c[v]=(c[v]||0)+1}});
 const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:"Not available"};
 const PROV=["Entered manually","Extracted from a label","Found in a public product database","Verified local product reference","Unverified","Not available"],STATS=["Needs verification","Partially verified","User verified"];
-const TABS=[["dash","Dashboard"],["inv","My Inventory"],["scan","Scan Product"],["lib","Ingredient Library"],["rep","Reports & Exports"],["priv","Privacy Information"]];
+const TABS=[["inv","My items"],["scan","Scan"],["lib","Library"],["more","More"]];
 const REF=[{code:"000000000017",cat:"supp",f:{name:"Demo Vitamin D3 1000 IU",brand:"Demo Brand",amount:"1 softgel",ingredients:"Vitamin D3 25 mcg"}},{code:"000000000024",cat:"supp",f:{name:"Demo Magnesium Citrate",brand:"Demo Brand",amount:"2 capsules",ingredients:"Magnesium 200 mg"}}];
 const ND="Not recorded in starter data",ODS="NIH Office of Dietary Supplements",NC="NIH NCCIH";
 const CATS=["Vitamins","Minerals","Herbs and botanicals","Common dietary supplements","Other commonly encountered ingredients","Medication ingredients"];
@@ -84,33 +94,42 @@ ca:"NCCIH says fresh seeds are toxic and serious side effects have occurred with
 LIB.splice(0,LIB.length,...LIB.filter(e=>CUR[e.n]).map(e=>({...e,...CUR[e.n]})));
 const LINKS=[["MSK Cancer Center – About Herbs","https://www.mskcc.org/cancer-care/diagnosis-treatment/symptom-management/integrative-medicine/herbs"],["NIH Office of Dietary Supplements","https://ods.od.nih.gov/"],["NIH NCCIH","https://www.nccih.nih.gov/"],["FDA DailyMed","https://dailymed.nlm.nih.gov/dailymed/"]];
 let S,stream=null,timer=null,camBusy=false;
-const fresh=()=>({items:[],tab:"dash",q:"",cat:"all",asc:true,arch:false,edit:null,scan:{code:"",dn:"",res:null,img:null,msg:"",cam:false,look:null,busy:false,on:false,ocrBusy:false,txt:"",lay:null,x:"",err:false},rep:"summary",guide:true,noticed:false,clr:false,lq:"",msg:"",del:null});
+const off={state:"loading"};
+const fresh=()=>({items:[],tab:"inv",q:"",cat:"all",asc:true,arch:false,edit:null,big:false,hi:false,openPend:null,scan:{code:"",dn:"",res:null,img:null,msg:"",at:"",cam:false,look:null,looks:[],busy:false,on:false,ocrBusy:false,txt:"",lay:null,x:"",err:false,torch:false,zoomV:null,zcap:{torch:false,zoom:null,focus:false,poi:false}},rep:"summary",rf:"pdf",guide:true,noticed:false,clr:false,lq:"",msg:"",del:null});
 S=fresh();
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()));
 const blank=cat=>({id:uid(),cat,f:{},p:{},status:"Needs verification",reviewed:"",archived:false,isNew:true});
 const libFor=t=>LIB.find(e=>e.k.some(k=>t.toLowerCase().includes(k)));
 const lines=s=>(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
 const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const ingRow=l=>{const m=String(l).match(/^(.*?)\s+((?:\d[\d.,]*|\.\d+)\s*(?:mcg|mg|kg|g|ml|l|iu|cfu|billion|million|units?|%)(?:\s*(?:DFE|NE|IU))?)\s*$/i);return m&&m[1].trim()?{name:m[1].trim(),amount:m[2].replace(/\s+/g," ")}:{name:String(l).trim(),amount:""}};
+const ingRows=t=>lines(t).map(ingRow).filter(r=>r.name);
+const ingPrevHtml=it=>{const rows=ingRows(it.f.ingredients);if(!rows.length)return '<p class="mut">Type one ingredient per line, like “Vitamin D3 25 mcg”. Each line becomes a row in your list and reports.</p>';
+return '<p class="mut">These rows come from the lines above. Edit the lines to change them.</p><table class="tbl"><thead><tr><th scope="col">Ingredient</th><th scope="col">Amount</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.amount||"Not recorded")+'</td></tr>').join("")+'</tbody></table>'};
+const applyPrefs=()=>{const d=document.documentElement.dataset;if(S.big)d.text="big";else delete d.text;if(S.hi)d.contrast="high";else delete d.contrast};
+const ddHtml=(it,k)=>{if(k!=="ingredients")return esc(it.f[k]);const rows=ingRows(it.f.ingredients);return rows.length>1?'<ul class="ings">'+rows.map(r=>'<li>'+esc(r.name)+(r.amount?' — <strong>'+esc(r.amount)+'</strong>':'')+'</li>').join("")+'</ul>':esc(it.f.ingredients)};
 const dups=it=>S.items.filter(o=>o.id!==it.id&&((norm(o.f.name).length>3&&norm(it.f.name).length>3&&(norm(o.f.name).includes(norm(it.f.name))||norm(it.f.name).includes(norm(o.f.name))))||(o.f.code&&o.f.code===it.f.code)));
 const miss=it=>[["amount","strength/serving size"],["dose","dosage/serving amount"],["directions","directions"],["ingredients","ingredients"]].filter(x=>!(it.f[x[0]]||"").trim()).map(x=>x[1]);
 const say=m=>{S.msg=m;const l=$("#live");if(l)l.textContent=m};
-function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;S.scan.cam=false}
+function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;S.scan.cam=false;S.scan.torch=false;S.scan.zoomV=null;S.scan.zcap={torch:false,zoom:null,focus:false,poi:false}}
 function reset(){stopCam();if(S.scan.img)URL.revokeObjectURL(S.scan.img);S=fresh();render()}
 const banner=()=>S.noticed?`<p class="warn" role="note"><strong>${NOTICE}</strong></p>`:"";
-function go(t){S.tab=t;S.edit=null;render();$("#main").focus()}
+function go(t){if(t!=="scan")stopCam();S.tab=t;S.edit=null;render();$("#main").focus()}
+const tiny=()=>`<p class="quiet">Nothing is saved automatically. Keep a report or a list file if you need a copy.</p>`;
 function render(){
-$("#nav").innerHTML=TABS.map(t=>`<button data-a="go" data-t="${t[0]}" ${S.tab===t[0]?'aria-current="page"':""}>${t[1]}</button>`).join("");
+const cur=S.tab==="rep"||S.tab==="priv"?"more":S.tab;
+$("#nav").innerHTML=TABS.map(t=>`<button data-a="go" data-t="${t[0]}" ${cur===t[0]?'aria-current="page"':""}>${t[1]}</button>`).join("");
 const na=$("#nav button[aria-current='page']");if(na&&na.offsetLeft>0)$("#nav").scrollLeft=Math.max(0,na.offsetLeft-8);
 let h=S.clr?`<div class="card bad" role="alertdialog" aria-labelledby="ch"><h2 id="ch">Clear everything?</h2><p>This removes ${S.items.length} item(s), scans, photos, notes and report previews from this page. It can’t be undone. Browser memory clearing is best-effort and can’t guarantee every temporary copy is erased.</p><div class="row"><button class="d" data-a="clear">Yes, clear everything</button><button data-a="keep">Keep my inventory</button></div></div>`:"";
-h+=S.edit?editor():({dash,inv,scan,lib,rep,priv}[S.tab])();
-$("#main").innerHTML=h;$("#live").textContent=S.msg}
+h+=S.edit?editor():({inv,scan,lib,more,rep,priv}[S.tab])();
+$("#main").innerHTML=h;$("#live").textContent=S.msg;applyPrefs();if(S.scan.cam)mountVid()}
 function dash(){const a=S.items,rx=a.filter(i=>i.cat==="rx").length,ar=a.filter(i=>i.archived).length,rec=a.slice(-3).reverse();
 return `${banner()}<h2>Welcome</h2>
 <div class="row"><button class="p big" data-a="go" data-t="scan">Scan Barcode / Label</button><button class="p big" data-a="add" data-c="rx">Add Prescription</button><button class="p big" data-a="add" data-c="supp">Add Supplement</button><button class="p big" data-a="go" data-t="rep">Generate Report</button></div>
 <div class="card grid"><div><div class="stat">${rx}</div>Prescriptions</div><div><div class="stat">${a.length-rx}</div>Supplements</div><div><div class="stat">${a.length-ar}</div>Active</div><div><div class="stat">${ar}</div>Archived</div></div>
 <div class="card"><h3>Search your inventory</h3><label for="dq">Search by name, brand or ingredient</label><div class="row"><input id="dq" style="flex:1 1 240px"><button data-a="dsearch">Search</button></div></div>
 <div class="card"><h3>Recent additions</h3>${rec.length?rec.map(i=>`<p>${esc(i.f.name||"Unnamed item")} <span class="tag">${i.cat==="rx"?"Prescription":"Supplement"}</span></p>`).join(""):`<p>Nothing here yet. Add an item to begin, or <button data-a="sample">Load Sample Data</button> (fictional demonstration items).</p>`}</div>
-<p class="ok"><strong>Privacy reminder:</strong> everything you enter stays in this page’s temporary memory and disappears when you refresh or close it.</p>
+<p class="ok"><strong>Privacy reminder:</strong> everything you enter stays in this page’s temporary memory and disappears when you refresh or close it, unless you save a list file yourself.</p>
 ${S.guide?`<div class="card"><h3>Quick guide</h3><ol><li>Scan or type a barcode, or add an item by hand.</li><li>Photograph a label and read it beside the form.</li><li>Check every field, then choose a verification status.</li><li>Use filters and search to organize your inventory.</li><li>Open the Ingredient Library for reputable sources.</li><li>Build an appointment report under Reports &amp; Exports.</li><li><strong>Your inventory is temporary</strong> and disappears when the page is refreshed or closed.</li></ol><button data-a="noguide">Dismiss guide</button></div>`:""}`}
 function listHtml(){const q=S.q.toLowerCase();let L=S.items.filter(i=>(S.arch||!i.archived)&&(S.cat==="all"||i.cat===S.cat)&&(!q||JSON.stringify([i.f.name,i.f.brand,i.f.ingredients]).toLowerCase().includes(q)));
 L.sort((a,b)=>(a.f.name||"").localeCompare(b.f.name||"")*(S.asc?1:-1));
@@ -120,20 +139,35 @@ function card(it){const f=it.f,d=dups(it),m=miss(it),s=it.archived?"Archived":it
 return `<article class="card"><h3>${esc(f.name||"Unnamed item")} ${it.sample?'<span class="tag">Fictional sample</span>':""}</h3>
 <p><span class="tag ${sc}">${s}</span> Last reviewed: ${esc(it.reviewed||"not yet")}</p>
 ${d.length?`<p class="warn">Possible duplicate of ${d.map(o=>esc(o.f.name||"another item")).join(", ")}. Please review manually; the app has not merged anything.</p>`:""}
-<dl>${FIELDS.filter(x=>f[x[0]]).map(x=>`<dt>${x[1].split(" (")[0].split(",")[0]}</dt><dd>${esc(f[x[0]])}</dd>`).join("")}</dl>
+<dl>${FIELDS.filter(x=>f[x[0]]).map(x=>`<dt>${x[1].split(" (")[0].split(",")[0]}</dt><dd>${ddHtml(it,x[0])}</dd>`).join("")}</dl>
 ${m.length?`<p class="warn">Missing or unconfirmed: ${m.join(", ")}.</p>`:""}
 <details><summary>Where each detail came from</summary><dl>${FIELDS.filter(x=>f[x[0]]).map(x=>`<dt>${x[1].split(" (")[0].split(",")[0]}</dt><dd>${it.p[x[0]]||"Unverified"}</dd>`).join("")}</dl></details>
-<div class="row" style="margin-top:10px"><button data-a="edit" data-id="${it.id}">Edit</button><button data-a="rev" data-id="${it.id}">Mark reviewed today</button><button data-a="arch" data-id="${it.id}">${it.archived?"Restore":"Archive"}</button><button class="d" data-a="del" data-id="${it.id}">${S.del===it.id?"Click again to remove":"Remove"}</button></div></article>`}
-function inv(){return `${banner()}<h2>My Inventory</h2><div class="card"><div class="row"><button class="p" data-a="add" data-c="rx">Add Prescription</button><button class="p" data-a="add" data-c="supp">Add Supplement</button><button data-a="sort">Sort ${S.asc?"A to Z":"Z to A"}</button></div>
-<label for="q">Search</label><input id="q" value="${esc(S.q)}"><label for="fc">Show</label><select id="fc"><option value="all">All items</option><option value="rx" ${S.cat==="rx"?"selected":""}>Prescription Medications</option><option value="supp" ${S.cat==="supp"?"selected":""}>Dietary Supplements</option></select>
-<label><input type="checkbox" id="fa" style="width:auto;min-height:0" ${S.arch?"checked":""}> Include archived items</label></div><div id="list">${listHtml()}</div>`}
+<div class="row" style="margin-top:10px"><button data-a="edit" data-id="${it.id}">Edit</button><button data-a="rev" data-id="${it.id}">Reviewed today</button><button data-a="arch" data-id="${it.id}">${it.archived?"Restore":"Archive"}</button><button class="d" data-a="del" data-id="${it.id}">${S.del===it.id?"Click again to remove":"Remove"}</button></div></article>`}
+function inv(){const a=S.items,rx=a.filter(i=>i.cat==="rx").length,ar=a.filter(i=>i.archived).length;
+return `${tiny()}<h2>My items</h2>
+<div class="row"><button class="p" data-a="add" data-c="supp">Add supplement</button><button class="p" data-a="add" data-c="rx">Add prescription</button><button data-a="go" data-t="scan">Scan a barcode</button></div>
+${a.length?`<p class="mut">${a.length} item${a.length===1?"":"s"} · ${rx} prescription${rx===1?"":"s"} · ${a.length-rx} supplement${a.length-rx===1?"":"s"}${ar?` · ${ar} archived`:""}</p>
+<div class="card"><label for="q">Search</label><div class="row"><input id="q" style="flex:1 1 220px" value="${esc(S.q)}"><button data-a="sort">Sort ${S.asc?"A to Z":"Z to A"}</button></div>
+<label for="fc">Show</label><select id="fc"><option value="all">All items</option><option value="rx" ${S.cat==="rx"?"selected":""}>Prescriptions</option><option value="supp" ${S.cat==="supp"?"selected":""}>Supplements</option></select>
+<label><input type="checkbox" id="fa" style="width:auto;min-height:0" ${S.arch?"checked":""}> Include archived items</label></div>
+<div id="list">${listHtml()}</div>`:`<p>No items yet. Add one, or scan a barcode.</p><p><button data-a="sample">Load sample items</button> <span class="mut">(fictional)</span></p>`}`}
+function more(){return `${tiny()}<h2>More</h2>
+<div class="card"><button class="p" data-a="go" data-t="rep">Reports and exports</button><p class="mut">Make a page for an appointment, or save a copy of your list.</p></div>
+<div class="card"><h3>Save or open your list</h3><p class="mut">Save your items to a file on this device, or open a list you saved before. This page does not keep the file; you choose where it goes. A saved file can hold private health information.</p>
+<div class="row"><button class="p" data-a="saveSes">Save list to a file</button><label class="tag" style="margin:0">Open a saved list<input type="file" id="openses" accept="application/json,.json" class="vh"></label></div></div>
+${S.openPend?`<div class="card warn" role="alertdialog" aria-labelledby="oh"><h3 id="oh">Open this list?</h3><p>The file has ${S.openPend.length} item(s). Opening it replaces your current ${S.items.length} item(s). This cannot be undone.</p><div class="row"><button class="p" data-a="openYes">Replace my list</button><button data-a="openNo">Keep my list</button></div></div>`:""}
+<div class="card"><h3>Display</h3><p class="mut">These settings last until you close the page.</p><div class="row"><button data-a="big" aria-pressed="${S.big}">${S.big?"Use normal text":"Use larger text"}</button><button data-a="hi" aria-pressed="${S.hi}">${S.hi?"Use normal contrast":"Use stronger contrast"}</button></div></div>
+${offCard()}
+<div class="card"><button class="p" data-a="go" data-t="priv">Privacy and limits</button><p class="mut">What stays on this device, what a lookup sends, and what this page cannot do.</p></div>`}
+function offCard(){const s=off.state;
+return `<div class="card"><h3>Offline use</h3><p class="mut">Keeps a copy of this page’s own files so it opens without a signal. The copy holds no items, photos or notes.</p>${s==="on"?`<p class="ok">Offline use is on. The page can open without a signal.</p><button data-a="offoff">Turn off offline use</button>`:s==="off"?`<p class="warn">Offline use is off. Cached files were removed.</p><button data-a="offon">Turn on offline use</button>`:`<p class="warn">Offline use is not available here. Open the page from an HTTPS address or from start.py, then try again.</p><button data-a="offon">Try again</button>`}</div>`}
 function editor(){const it=S.edit,f=it.f;
 const one=k=>{const x=FIELDS.find(y=>y[0]===k),l=x[1],t=x[2],chk=it.p[k]==="Extracted from a label"||it.p[k]==="Found in a public product database";
 const ctl=t==="a"?`<textarea id="f_${k}" name="f_${k}">${esc(f[k])}</textarea>`:`<input id="f_${k}" name="f_${k}" type="${t==="d"?"date":"text"}"${DL[k]?' list="dl_'+k+'"':""} value="${esc(f[k])}">`;
-return `<div><label for="f_${k}">${l} ${chk?'<span class="tag warn">Check this</span>':""}</label>${ctl}</div>`};
+return `<div><label for="f_${k}">${l} ${chk?'<span class="tag warn">Check this</span>':""}</label>${ctl}${k==="ingredients"?`<div id="ingprev">${ingPrevHtml(it)}</div>`:""}</div>`};
 const dsrc=domSrc(it),moreChk=MORE.filter(k=>it.p[k]==="Extracted from a label"||it.p[k]==="Found in a public product database").length;
 return `<section class="card"><h2>${it.isNew?"Add":"Edit"} ${it.cat==="rx"?"prescription medication":"dietary supplement"}</h2><p class="mut">Fill in what you know. Leave the rest blank. Nothing is filled in for you.</p>
-<div class="two"><div>${S.scan.img?`<img class="pic" src="${S.scan.img}" alt="Your label photo, shown while you type">`:'<p class="mut">No label photo attached.</p>'}</div><div></div></div>
+${S.scan.img?`<div><img class="pic" src="${S.scan.img}" alt="Your label photo, shown while you type"></div>`:""}
 <form id="ef">${MAIN.map(one).join("")}
 <details style="margin-top:6px"><summary>More details${moreChk?` <span class="tag warn">${moreChk} to check</span>`:" (you can skip this)"}</summary>${MORE.map(one).join("")}<label for="rv">Last reviewed</label><input id="rv" name="rv" type="date" value="${esc(it.reviewed)}">
 <label for="st">Status</label><select id="st" name="st">${STATS.map(s=>`<option ${it.status===s?"selected":""}>${s}</option>`).join("")}</select><p class="mut">“User verified” means you reviewed it. It does not establish medical accuracy.</p></details>
@@ -142,28 +176,35 @@ return `<section class="card"><h2>${it.isNew?"Add":"Edit"} ${it.cat==="rx"?"pres
 ${Object.keys(DL).map(k=>`<datalist id="dl_${k}">${DL[k].map(o=>`<option value="${esc(o)}"></option>`).join("")}</datalist>`).join("")}</section>`}
 function lookCard(){const k=S.scan.look;if(!k||!k.fields)return "";
 return `<div class="found" style="margin-top:12px"><h4 style="margin:0 0 6px">Possible match from ${esc(k.source)}</h4><dl class="lk">${[['Name',k.fields.name],['Brand',k.fields.brand],['Maker',k.fields.manufacturer],['Strength or serving',k.fields.amount],['Active ingredients',k.fields.ingredients],['Other ingredients',k.fields.other],['Directions',k.fields.directions],['Notes',k.fields.notes]].filter(x=>x[1]).map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="mut">Check every field against your own pack. <a href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Open the record</a>. Public data can be missing, old or wrong.</p><div class="row"><button class="p" data-a="useLook" data-c="supp">Add as supplement</button><button class="p" data-a="useLook" data-c="rx">Add as prescription</button></div></div>`}
+function suppLookCard(){const ls=S.scan.looks;if(!Array.isArray(ls)||!ls.length)return "";
+return `<div class="found" style="margin-top:12px"><h4 style="margin:0 0 6px">${ls.length} possible supplement label(s)</h4><p class="mut">Pick the one on your bottle. Check every field against your own pack.</p>${ls.map((k,i)=>`<div class="card" style="margin:8px 0"><h4 style="margin:0 0 4px">${esc(k.fields.name||"")}${k.fields.brand?` <span class="mut">— ${esc(k.fields.brand)}</span>`:""}</h4>${k.fields.amount?`<p class="mut" style="margin:0">${esc(k.fields.amount)}</p>`:""}${k.fields.ingredients?`<p class="mut" style="margin:4px 0 0;white-space:pre-line">${esc(String(k.fields.ingredients).split("\n").slice(0,4).join("\n"))}</p>`:""}<p class="mut" style="margin:4px 0 0"><a href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Open record</a></p><div class="row" style="margin-top:6px"><button class="p" data-a="useLook" data-i="${i}" data-c="supp">Add as supplement</button><button class="p" data-a="useLook" data-i="${i}" data-c="rx">Add as prescription</button></div></div>`).join("")}</div>`}
 function scan(){const r=S.scan.res;return `${banner()}<h2>Scan Product</h2>
-<div class="card"><h3>1. Barcode</h3><p>Hold the barcode flat, in good light, about a hand’s width from the camera. Or type the digits under the bars.</p>
-<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:8px 0"><input type="checkbox" id="lk" style="width:22px;min-height:22px;height:22px;flex:none;margin-top:6px" ${S.scan.on?"checked":""}> Look up product details when a barcode is read (off by default)</label>
-<p class="mut">While this is off, nothing leaves this page. Turn it on to send only your barcode digits, or the drug name you type in step 2, to free public databases: NIH DSLD, the FDA and Open Food Facts. Leave it off to keep every request on your device.</p>
-<label for="bc">Barcode number</label><div class="row"><input id="bc" inputmode="numeric" style="flex:1 1 220px" value="${esc(S.scan.code)}"><button class="p" data-a="check">Check barcode</button></div>
-<div class="row" style="margin-top:10px"><button data-a="cam">Use camera</button><label class="tag" style="margin:0;padding:10px 16px">Take photo of barcode <input type="file" accept="image/*" capture="environment" id="bimg" class="vh"></label><label class="tag" style="margin:0;padding:10px 16px">Choose barcode photo <input type="file" accept="image/*" id="bimg2" class="vh"></label></div>
-${S.scan.cam?`<video id="vid" playsinline muted></video><button data-a="stopcam">Stop camera</button>`:""}${S.scan.msg&&!(S.scan.look&&!S.scan.err)?`<p class="${S.scan.err?"warn":"ok"}" role="alert">${esc(S.scan.msg)}</p>`:""}
-${r?`<div class="card"><p>Decoded value: <strong>${esc(r.digits)}</strong> ${r.valid&&(r.ck||r.digits.length<12)?"":'<span class="tag warn">Length or check digit looks wrong; please double-check</span>'}</p>
-<div class="row" style="margin-top:10px"><button class="p" data-a="lookup" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Looking up…":"Look up product details"}</button></div>${r.m?`<p class="ok">Matched a fictional record in the local sample reference: <strong>${esc(r.m.f.name)}</strong>. Verify every detail against your actual product.</p><button class="p" data-a="usematch">Add as new item</button>`:`${S.scan.look?"":'<p class="warn">No sample record matches this barcode. Try the lookup, or enter the details by hand.</p>'}<button data-a="manual">Enter details by hand</button>`}<p class="mut">Pharmacy barcodes may not identify a medication reliably, and an NDC does not verify your prescription or its directions. If the lookup finds nothing on a drug box, use the name search in step 2.</p></div>`:""}</div>${lookCard()}
-<div class="card"><h3>2. Drug box with a shop barcode</h3><p>Many over-the-counter drug boxes print a shop barcode (UPC) instead of a drug code (NDC). A UPC is not an NDC, so a barcode lookup can find nothing. Type the name from the front of the box.</p>
-<label for="dn">Drug name on the box</label><div class="row"><input id="dn" autocomplete="off" style="flex:1 1 220px" value="${esc(S.scan.dn)}"><button class="p" data-a="dnlook" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Searching…":"Find the drug by name"}</button></div>
-<p class="mut">The typed name goes to the FDA open drug directory. Nothing else is sent. A name search finds likely products; it does not confirm your own box.</p></div>
-<div class="card"><h3>3. Label photo or label text</h3><p>Photograph the front of the pack and the Supplement Facts or Drug Facts panel. Keep the text level, fill the frame and avoid glare. Text is read on your device only. The photo stays on this page.</p>
+<div class="card"><h3>Barcode</h3><p class="mut">Fill the frame with the bars. Avoid glare. On a round bottle, turn the barcode to the front.</p>
+<label class="tag p" for="bimg" style="min-height:64px;width:100%;font-size:1.1rem">Take a barcode photo<input type="file" accept="image/*" capture="environment" id="bimg" class="vh"></label>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:10px 0 2px"><input type="checkbox" id="lk" style="width:22px;min-height:22px;height:22px;flex:none;margin-top:6px" ${S.scan.on?"checked":""}> Look up details online</label>
+<p class="mut" style="margin:0">${S.scan.on?"Only the number is sent to free public databases.":"Nothing leaves this page."}</p>
+<details><summary>Other ways: camera, choose a photo, type the number</summary>
+<div class="row" style="margin-top:6px"><button data-a="cam">Use camera</button><label class="tag" style="margin:0">Choose a photo<input type="file" accept="image/*" id="bimg2" class="vh"></label></div>
+<label for="bc">Barcode number</label><div class="row"><input id="bc" inputmode="numeric" style="flex:1 1 200px" value="${esc(S.scan.code)}"><button class="p" data-a="check">Check number</button></div>
+</details>
+${S.scan.cam?`<div class="card"><video id="vid" playsinline muted aria-label="Camera view for barcode scanning"></video>
+<div class="row" style="margin-top:8px">${S.scan.zcap.torch?`<button data-a="torch" aria-pressed="${S.scan.torch}">${S.scan.torch?"Turn light off":"Turn light on"}</button>`:""}<button class="d" data-a="stopcam">Stop camera</button></div>
+${S.scan.zcap.zoom?`<label for="zoom">Zoom <span id="zval">${S.scan.zoomV}</span>×</label><input id="zoom" type="range" min="${S.scan.zcap.zoom.min}" max="${S.scan.zcap.zoom.max}" step="${S.scan.zcap.zoom.step||0.1}" value="${S.scan.zoomV}">`:""}
+<p class="mut">${S.scan.zcap.focus?"Tap the video where the barcode is to focus.":"Fill the frame with the barcode."}</p></div>`:""}${S.scan.msg&&S.scan.at!=="ocr"&&!(S.scan.look&&!S.scan.err)?`<p class="${S.scan.err?"warn":"ok"}" role="alert">${esc(S.scan.msg)}</p>`:""}
+${r?`<div class="card"><p>Number: <strong>${esc(r.digits)}</strong> ${r.valid&&(r.ck||r.digits.length<12)?"":'<span class="tag warn">The length or check digit looks wrong.</span>'}</p>
+<div class="row" style="margin-top:10px"><button class="p" data-a="lookup" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Looking up…":"Look up"}</button></div>${r.m?`<p class="ok">Matched a fictional record in the local sample reference: <strong>${esc(r.m.f.name)}</strong>. Verify every detail against your actual product.</p><button class="p" data-a="usematch">Add as new item</button>`:`${S.scan.on||S.scan.look?"":'<p class="warn">No sample record matches this barcode. Turn on the lookup, or enter the details by hand.</p>'}<button data-a="manual">Enter details by hand</button>`}<p class="mut">No match? Enter the details by hand, or search a drug by name below.</p></div>`:""}</div>${lookCard()}${suppLookCard()}
+<details class="card"><summary>Find a drug or supplement by name</summary><p class="mut">For a box or bottle without a usable barcode. The typed name goes to the FDA drug directory, or to the NIH supplement label database.</p>
+<label for="dn">Product name</label><div class="row"><input id="dn" autocomplete="off" style="flex:1 1 200px" value="${esc(S.scan.dn)}"><button class="p" data-a="dnlook" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Searching…":"Find drug"}</button><button class="p" data-a="supplook" ${S.scan.busy?'disabled aria-busy="true"':""}>Find supplement</button></div></details>
+<div class="card"><h3>Label photo or text</h3><p class="mut">Photograph the front and the facts panel. Keep the text level. Text is read on your device. Round labels read best in the middle of the photo.</p>
 <div class="row"><label class="tag" style="padding:10px 16px">Take label photo <input type="file" accept="image/*" capture="environment" id="limg" class="vh"></label><label class="tag" style="padding:10px 16px">Choose label photo <input type="file" accept="image/*" id="limg2" class="vh"></label></div>
-${S.scan.img?`<div><img class="pic" src="${S.scan.img}" alt="Your uploaded label photo"></div><div class="row" style="margin-top:10px"><button class="p" data-a="add" data-c="rx">Add as prescription</button><button class="p" data-a="add" data-c="supp">Add as supplement</button></div>`:""}<label for="lt">Label text (read from the photo, pasted or typed)</label><textarea id="lt" style="min-height:150px">${esc(S.scan.txt||"")}</textarea><div class="row"><button class="p" data-a="ocr" ${S.scan.ocrBusy?'disabled aria-busy="true"':""}>${S.scan.ocrBusy?"Reading…":"Read text from photo"}</button><button class="p" data-a="parse" data-c="supp">Extract as supplement</button><button class="p" data-a="parse" data-c="rx">Extract as prescription</button></div><p class="mut">The reader checks the photo in several ways and keeps the best result. It also looks for a barcode in the photo. Every extracted field is only a candidate; nothing is filled in that wasn’t found in the text.</p></div>`}
+${S.scan.img?`<div><img class="pic" src="${S.scan.img}" alt="Your uploaded label photo"></div><div class="row" style="margin-top:10px"><button data-a="add" data-c="rx">Add as prescription</button><button data-a="add" data-c="supp">Add as supplement</button></div>`:""}${S.scan.at==="ocr"&&S.scan.msg?`<p class="${S.scan.err?"warn":"ok"}" role="alert">${esc(S.scan.msg)}</p>`:""}<label for="lt">Label text (read from the photo, pasted or typed)</label><textarea id="lt" style="min-height:150px">${esc(S.scan.txt||"")}</textarea><div class="row"><button class="p" data-a="ocr" ${S.scan.ocrBusy?'disabled aria-busy="true"':""}>${S.scan.ocrBusy?"Reading…":"Read text from photo"}</button><button class="p" data-a="parse" data-c="supp">Extract as supplement</button><button class="p" data-a="parse" data-c="rx">Extract as prescription</button></div><p class="mut">The photo stays on this page. Every extracted field is a candidate.</p></div>`}
 function libCard(e){return `<article class="card"><h3>${esc(e.n)}</h3><p class="mut">Also known as: ${esc(e.alt)}</p><p><strong>From the source:</strong> ${esc(e.o)}</p>
 ${["Established evidence","Limited or preliminary research","Traditional or historical use","Unknown or insufficiently studied"].map((t,i)=>`<details open><summary>${t}</summary><p>${esc((e.ev&&e.ev[i])||"Not summarized from the retrieved source text; see the source page.")}</p></details>`).join("")}<p><strong>Documented cautions (from the source):</strong> ${esc(e.ca||"See the source page.")}</p><p class="mut">Paraphrased from the source page on Dec 9, 2026. Check the source for newer information.</p>
 <p>Source: ${esc(e.org)} · Source date: ${esc(e.d||ND)} · <a href="${e.u}" target="_blank" rel="noopener noreferrer">Open source page</a></p></article>`}
 function libHtml(){const q=S.lq.toLowerCase().trim(),L=LIB.filter(e=>!q||e.k.some(k=>k.includes(q)||q.includes(k))||e.n.toLowerCase().includes(q));
 return (q&&!L.length?`<div class="card"><p class="warn">No local educational summary is available for this ingredient. You can browse these reputable sources yourself. Nothing from your inventory is sent when you open them:</p><p>${LINKS.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]}</a>`).join("<br>")}</p></div>`:"")+CATS.map(c=>{const x=L.filter(e=>e.c===c);return `<h3>${c}</h3>${x.map(libCard).join("")||'<p class="mut">No entries in the starter set yet.</p>'}`}).join("")}
 function lib(){const ing=[...new Set(S.items.flatMap(i=>lines(i.f.ingredients)))];
-return `${banner()}<h2>Ingredient Library</h2><p>${DISC} Entries describe general reference sources. They are not about your specific products and are separate from what you entered.</p>
+return `${tiny()}<h2>Library</h2><p class="mut">General reference. These entries are not about your products.</p>
 <div class="card"><h3>Reference websites</h3><p>${LINKS.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]}</a>`).join("<br>")}</p><p class="mut">Opening a link contacts that website, which can see ordinary connection details such as your IP address.</p></div>
 ${ing.length?`<div class="card"><h3>Ingredients in your inventory</h3>${ing.map(g=>{const e=libFor(g);return `<p>${esc(g)}: ${e?`local summary available (<button data-a="libq" data-q="${esc(e.k[0])}">view ${esc(e.n)}</button>)`:"no local summary available"}</p>`}).join("")}</div>`:""}
 <label for="lq">Search the starter library</label><input id="lq" value="${esc(S.lq)}"><div id="libl">${libHtml()}</div>`}
@@ -171,7 +212,8 @@ function repData(type,md){const A=S.items.filter(i=>!i.archived),det=type==="det
 o.push((md?"# ":"")+(det?"Detailed Medication and Ingredient Report":"Physician Appointment Summary"));
 o.push(`Generated: ${today()}`);const rv=S.items.map(i=>i.reviewed).filter(Boolean).sort().pop();o.push(`Inventory last reviewed: ${rv||"Not recorded"}`);
 const sec=(t,L)=>{H(t);if(!L.length)o.push("None listed.");L.forEach(it=>{const f=it.f,m=miss(it);o.push(`${md?"- **":"* "}${f.name||"Unnamed item"}${md?"**":""}${f.brand||f.manufacturer?` (${[f.brand,f.manufacturer].filter(Boolean).join(", ")})`:""}`);
-[["Strength / serving size",f.amount],["Dosage / serving amount",f.dose],["Directions (as entered)",f.directions],["Frequency",f.frequency],["Time of day",f.time],["Active ingredients",lines(f.ingredients).join("; ")]].forEach(([l,v])=>v&&o.push(`    ${l}: ${v}`));
+[["Strength / serving size",f.amount],["Dosage / serving amount",f.dose],["Directions (as entered)",f.directions],["Frequency",f.frequency],["Time of day",f.time]].forEach(([l,v])=>v&&o.push(`    ${l}: ${v}`));
+if(f.ingredients){const rows=ingRows(f.ingredients);if(det&&rows.length>1){o.push("    Active ingredients:");rows.forEach(r=>o.push(`      - ${r.name}${r.amount?": "+r.amount:""}`))}else o.push("    Active ingredients: "+rows.map(r=>r.name+(r.amount?" "+r.amount:"")).join("; "))}
 if(det){[["Other ingredients",f.other],["Start",f.start],["End",f.end],["Notes",f.notes]].forEach(([l,v])=>v&&o.push(`    ${l}: ${v}`));o.push(`    Sources of details: ${FIELDS.filter(x=>f[x[0]]).map(x=>x[0]+" = "+(it.p[x[0]]||"Unverified")).join("; ")}`);
 const refs=[...new Set(lines(f.ingredients).map(libFor).filter(Boolean))];refs.forEach(e=>o.push(`    Educational reference: ${e.n}, ${e.org}, date ${e.d||ND}, ${e.u}`))}
 o.push(`    Status: ${it.archived?"Archived":it.status}${it.sample?" (fictional sample)":""}; last reviewed by user: ${it.reviewed||"not recorded"}`);if(m.length)o.push(`    Missing or uncertain: ${m.join(", ")}`)})};
@@ -181,13 +223,14 @@ if(!det){H("Questions and notes for my appointment");o.push("1. ________________
 H("Disclaimer");o.push(DISC,"This report lists information entered by the user and has not been checked for medical accuracy. It does not assess interactions or safety.");return o.join("\n")}
 const csvCell=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
 function csv(){const K=FIELDS.map(f=>f[0]);return [["Category","Archived","Status","Last reviewed",...K,"Provenance"].map(csvCell).join(",")].concat(S.items.map(i=>[i.cat==="rx"?"Prescription":"Supplement",i.archived?"Yes":"No",i.status,i.reviewed,...K.map(k=>i.f[k]||""),K.filter(k=>i.f[k]).map(k=>k+": "+(i.p[k]||"Unverified")).join("; ")].map(csvCell).join(","))).join("\n")}
-function rep(){return `${banner()}<h2>Reports &amp; Exports</h2><div class="card np"><label for="rt">Report type</label><select id="rt"><option value="summary" ${S.rep==="summary"?"selected":""}>Physician Appointment Summary</option><option value="detail" ${S.rep==="detail"?"selected":""}>Detailed Medication and Ingredient Report</option></select>
-<div class="row" style="margin-top:12px"><button class="p" data-a="exp" data-f="txt">Download text</button><button data-a="exp" data-f="md">Download Markdown</button><button data-a="exp" data-f="csv">Download CSV</button><button class="p" data-a="exp" data-f="pdf">Download PDF</button><button class="p" data-a="exp" data-f="xlsx">Download Excel</button><button data-a="copy">Copy summary</button></div>
-<p class="warn">Downloaded or printed reports may contain sensitive information. You control where they are saved or shared.</p><p class="mut">PDF and Excel files are built on this page from your inventory. Nothing is uploaded. The PDF uses a plain font, so accented letters appear as question marks.</p></div>
+function rep(){return `${tiny()}<h2>Reports</h2><div class="card np"><label for="rt">Report</label><select id="rt"><option value="summary" ${S.rep==="summary"?"selected":""}>For an appointment</option><option value="detail" ${S.rep==="detail"?"selected":""}>Full detail</option></select>
+<label for="rf">File type</label><select id="rf"><option value="pdf" ${S.rf==="pdf"?"selected":""}>PDF</option><option value="txt" ${S.rf==="txt"?"selected":""}>Text</option><option value="csv" ${S.rf==="csv"?"selected":""}>Spreadsheet (CSV)</option><option value="xlsx" ${S.rf==="xlsx"?"selected":""}>Excel</option></select>
+<div class="row" style="margin-top:12px"><button class="p" data-a="saveRep">Save report</button><button data-a="print">Print</button></div>
+<p class="mut">Files are built on this page. Nothing is uploaded. A saved file may hold sensitive information.</p></div>
 <h3>Preview</h3><pre class="rep" tabindex="0">${esc(repData(S.rep,false))}</pre>`}
-function priv(){return `<h2>Privacy Information</h2><div class="card"><h3>What this page does</h3><ul><li>Keeps entries, barcode values, photos, notes and report previews only in temporary page memory.</li><li>Never uses localStorage, IndexedDB, cookies or service workers, and has no accounts, analytics or tracking.</li><li>Never sends your inventory, photos, notes or report text anywhere.</li><li>Lookups are the only outbound requests. A barcode lookup carries the barcode digits and nothing else. A drug name search carries only the name you type. Lookup is off by default. Turn it on in step 1 of the Scan page to use it. While it is off, no outbound request is made at all.</li><li>Reference links and lookup results contact other sites only when you click them.</li><li>Hosting and reference sites can see ordinary connection details such as your IP address. We make no zero-data-collection claim.</li><li>Clearing memory is best-effort; it can’t guarantee forensic erasure.</li></ul></div>
-<div class="card"><h3>Limits of this build</h3><ul><li>Barcodes are read on your device by ZXing (Apache-2.0). It reads UPC-A, UPC-E, EAN-8, EAN-13, Code 128, Code 39, Code 93, ITF, Codabar, QR, DataMatrix and PDF417. A simpler built-in reader is the fallback. The camera path also tries a 90-degree rotation and a harder search.</li><li>Label text is read on your device by Tesseract.js (Apache-2.0) with English data. The page tries several contrast passes, one of them for glare, corrects a tilted photo, and keeps the best result. It uses the text sizes and the position in the photo to guess the product name.</li><li>Both need the <code>ocr</code> and <code>barcode</code> folders next to this page. Run start.py once to download them, or upload the whole folder to your host.</li><li>Lookup uses four free public sources: NIH DSLD (supplements, public domain), the openFDA NDC directory and openFDA drug labels (US drugs, public domain) and Open Food Facts (food and some supplements, ODbL). The drug labels let a box match by its shop barcode or by a name you type. Results can be missing, old or wrong.</li><li>The product reference has two fictional records. The library holds four entries paraphrased from NIH ODS and NIH NCCIH pages retrieved Dec 9, 2026. Other entries are not curated yet. Source dates appear only where a page or its change history gave one.</li><li>A Content Security Policy tag allows scripts, workers, images and media from this page and from blob: URLs. It allows network connections only to this page and to the three lookup hosts, and it blocks frames, fonts and every other outside connection. Turn lookup off if you want no outside connections at all.</li></ul></div>
-<div class="card"><h3>Launch checklist</h3><ul><li>Confirm in browser dev tools that no requests occur while adding, scanning and exporting.</li><li>Refresh and check the inventory is empty; check storage panels are empty.</li><li>Test keyboard-only use, screen readers, 200% zoom, and camera-denied paths.</li><li>Verify every library link and curate its summary and date.</li><li>Independent review: privacy/security, consumer health privacy and state laws, FTC rules, HIPAA applicability, FDA software guidance. Nothing here claims HIPAA compliance or legal immunity.</li></ul></div><p>${DISC}</p>`}
+function priv(){return `<h2>Privacy and limits</h2><div class="card"><h3>What this page does</h3><ul><li>Keeps entries, barcode values, photos, notes and report previews only in temporary page memory.</li><li>Never uses localStorage, IndexedDB or cookies. It has no accounts, analytics or tracking.</li><li>For offline use, a service worker keeps a copy of this page’s own files in your browser: this page, the barcode reader and the text reader. That copy holds no items, photos or notes. Turn offline use off on the More page.</li><li>Never sends your inventory, photos, notes or report text anywhere.</li><li>You can save your list to a file on your device and open it again later. The page reads that file only when you choose it.</li><li>Lookups are the only outbound requests. A barcode lookup carries the barcode digits and nothing else. A drug or supplement name search carries only the name you type. Lookup is off by default. Turn it on at the top of the Scan page to use it. While it is off, no outbound request is made at all.</li><li>Reference links and lookup results contact other sites only when you click them.</li><li>Hosting and reference sites can see ordinary connection details such as your IP address. We make no zero-data-collection claim.</li><li>Clearing memory is best-effort; it can’t guarantee forensic erasure.</li></ul></div>
+<div class="card"><h3>Limits of this build</h3><ul><li>Barcodes are read on your device by ZXing-C++ through zxing-wasm (MIT and Apache-2.0). The reader is a WebAssembly file in the <code>barcode</code> folder. It reads UPC-A, UPC-E, EAN-8, EAN-13, Code 128, Code 39, Code 93, ITF, Codabar, QR, DataMatrix and PDF417. A simpler built-in reader is the fallback if the WebAssembly file cannot load. The reader also tries a 90-degree rotation, a harder search and an inverted code.</li><li>Label text is read on your device by Tesseract.js (Apache-2.0) with English data. The page tries several contrast passes, one of them for glare, corrects a tilted photo, and keeps the best result. It uses the text sizes and the position in the photo to guess the product name. Active ingredients are split into rows with their amounts. Check every row against your pack.</li><li>The live camera shows light, zoom and tap-to-focus buttons only when the phone’s browser offers them. The photo buttons work on any phone.</li><li>Both need the <code>ocr</code> and <code>barcode</code> folders next to this page. Run start.py once to download them, or upload the whole folder to your host.</li><li>Lookup uses five free public sources: NIH DSLD (supplements, public domain), the openFDA NDC directory and openFDA drug labels (US drugs, public domain), Open Food Facts (food and some supplements, ODbL) and UPCitemdb (general shop barcodes, free trial). Drug labels and supplement labels can also be searched by a name you type. Results can be missing, old or wrong.</li><li>The product reference has two fictional records. The library holds four entries paraphrased from NIH ODS and NIH NCCIH pages retrieved Dec 9, 2026. Other entries are not curated yet. Source dates appear only where a page or its change history gave one.</li><li>A Content Security Policy tag allows scripts, workers, images and media from this page and from blob: URLs. It allows network connections only to this page and to the four lookup hosts, and it blocks frames, fonts and every other outside connection. Turn lookup off if you want no outside connections at all.</li></ul></div>
+<p class="mut">${DISC}</p>`}
 const enc=new TextEncoder(),CRT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CRT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
 function zip(files,type){const P=[],C=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24];let off=0;
@@ -197,7 +240,7 @@ const cd=new Uint8Array(C),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u
 function xlsx(){const K=FIELDS.map(f=>f[0]),H=["Name","Brand","Manufacturer","Strength / serving size","Dose / serving amount","Directions","Frequency","Time of day","Code","Active ingredients","Other ingredients","Start","End","Notes","Status","Last reviewed","Archived","Missing or uncertain","Provenance"];
 const X=v=>String(v??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,""),L=n=>String.fromCharCode(65+n);
 const row=i=>[...K.map(k=>i.f[k]||""),i.archived?"Archived":i.status,i.reviewed,i.archived?"Yes":"No",miss(i).join("; "),K.filter(k=>i.f[k]).map(k=>k+": "+(i.p[k]||"Unverified")).join("; ")];
-const ing=S.items.flatMap(i=>lines(i.f.ingredients).map(l=>{const m=l.match(/^(.*?)\s+([\d.,]+)\s*(\S*)$/);return[i.f.name||"Unnamed",i.cat==="rx"?"Prescription":"Supplement",m?m[1]:l,m?m[2]:"",m?m[3]:"",l,i.p.ingredients||"Unverified"]}));
+const ing=S.items.flatMap(i=>ingRows(i.f.ingredients).map(r=>{const m=r.amount.match(/^([\d.,]+)\s*(.*)$/);return[i.f.name||"Unnamed",i.cat==="rx"?"Prescription":"Supplement",r.name,m?m[1]:"",m?m[2]:"",r.name+(r.amount?" "+r.amount:""),i.p.ingredients||"Unverified"]}));
 const refs=[...new Set(S.items.flatMap(i=>lines(i.f.ingredients)).map(libFor).filter(Boolean))].map(e=>[e.n,e.c,e.org,e.d||ND,e.u,e.o]);
 const SH=[["Prescription Medications",[H,...S.items.filter(i=>i.cat==="rx").map(row)]],["Dietary Supplements",[H,...S.items.filter(i=>i.cat==="supp").map(row)]],["Ingredients",[["Product","Category","Ingredient","Amount","Unit","As entered","Source of detail"],...ing]],["Educational References",[["Ingredient","Category","Source organization","Source date","Link","Source overview"],...refs]],["Report Info",[["Item","Value"],["Generated",today()],["Disclaimer",DISC],["Note","Contains information entered by the user. Not checked for medical accuracy."]]]];
 const sheet=r=>`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="19" width="26" customWidth="1"/></cols><sheetData>${r.map((a,y)=>`<row r="${y+1}">${a.map((v,x)=>`<c r="${L(x)}${y+1}" t="inlineStr"${y?"":' s="1"'}><is><t xml:space="preserve">${X(v)}</t></is></c>`).join("")}</row>`).join("")}</sheetData></worksheet>`;
@@ -241,7 +284,7 @@ for(let i=0;i<L.length;i++){if(!AMT.test(L[i])&&!dirVerb.test(L[i])&&!/^[\d.,%*\
 L=J;
 const K=[];for(const x of L){const p=K[K.length-1];if(p&&/[A-Za-z]$/.test(p)&&/^[a-z]/.test(x)&&x.split(/\s+/).length<=2&&(p.split(/\s+/).pop()||"").length<=3)K[K.length-1]=p+x;else K.push(x)}
 L=K;const all=L.join(" ");
-const stripPct=s=>s.replace(/[\s,]*\d{1,3}(?:\.\d+)?\s*%\s*$/,"").replace(/[\s*†‡¹²³§]+$/,"").replace(/\s{2,}/g," ").trim();
+const stripPct=s=>s.replace(/[\s,]*\d[\d.,]*\s*%\s*$/,"").replace(/[\s*†‡¹²³§]+$/,"").replace(/\s{2,}/g," ").trim();
 const fi=L.findIndex(l=>/^(?:active\s+)?[il]ngredients?\b|^ctive\s+ingr|^amount per serving/i.test(l));
 if(fi>=0){const out=[],stop=/^(other ingredients|inactive ingredient|uses?\b|purposes?\b|warnings?\b|when using|for external|directions|suggest\w*|do not use|questions|distribut\w*|manufactur\w*|store|keep out|other information|contains\b|cont[gai])/i;
 let pend="";const emit=(nm,amt)=>{if(!nm||nm.length<2||nm.length>90||!/[a-z]{2}/i.test(nm)||skipName(nm))return;out.push((nm+" "+amt).replace(/\s+/g," "))};
@@ -315,7 +358,7 @@ if(!f.name&&!lay){const c=L.filter(l=>!HEAD.test(l)&&!warnLine.test(l)&&!/^(drug
 if(f.name)f.name=clean(f.name);
 if(f.brand&&f.name&&f.brand.toLowerCase()===f.name.toLowerCase())delete f.brand;
 const ndc=all.match(/\b\d{4,5}-\d{3,4}-\d{1,2}\b/);if(ndc)f.code=ndc[0];
-if(!f.code&&S&&S.scan&&S.scan.code)f.code=digitsOf(S.scan.code);
+if(!f.code&&S&&S.scan&&S.scan.code)f.code=codeDigits(S.scan.code);
 if(!f.code){const up=all.match(/\b\d{12,14}\b/);if(up)f.code=up[0]}
 const mf=raw.match(/(?:distributed|manufactured|made|packed|imported)\s+(?:by|for)\s*:?\s*([^\n]+)/i);if(mf)f.manufacturer=mf[1].replace(/\s+/g," ").trim().slice(0,120);
 if(f.ingredients&&f.name){const keep=lines(f.ingredients).filter(l=>{const n=norm(l);return n!==norm(f.name)&&(!f.brand||n!==norm(f.brand))});if(keep.length)f.ingredients=keep.join("\n")}
@@ -341,18 +384,19 @@ const col=new Uint8Array(h);for(let k=0;k<40;k++){const x=Math.floor((w-1)*(.06+
 const ks=Object.keys(H),best=Object.entries(H).filter(e=>!ks.some(k=>k.length>e[0].length&&k.includes(e[0]))).sort((a,b)=>b[1]-a[1])[0];if(!best||best[1]<2)return"";const c=best[0];return c.length===13&&c[0]==="0"?c.slice(1):c}
 const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=()=>no(new Error("missing"));document.head.appendChild(t)});
 const digitsOf=s=>{const m=String(s??"").match(/\d{8,14}/g);return m?m.sort((a,b)=>b.length-a.length)[0]:""};
-let zxP=null;
-function loadZX(){if(window.ZXing)return Promise.resolve();if(zxP)return zxP;
-zxP=new Promise((ok,no)=>{const t=document.createElement("script");t.src="barcode/zxing.min.js";t.onload=()=>ok();t.onerror=()=>{zxP=null;no(new Error("novendor"))};document.head.appendChild(t)});return zxP}
-const ZF=["UPC_A","UPC_E","EAN_13","EAN_8","CODE_128","CODE_39","CODE_93","ITF","CODABAR","QR_CODE","DATA_MATRIX","PDF_417"];
-function zxTry(cv,hard){const Z=window.ZXing;if(!Z)return "";
-try{const fm=ZF.map(n=>Z.BarcodeFormat[n]).filter(v=>typeof v==="number"),h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,fm);if(hard)h.set(Z.DecodeHintType.TRY_HARDER,true);
-const bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)));
-const r=new Z.MultiFormatReader().decode(bmp,h);return r&&r.getText?String(r.getText()):""}catch(e){return ""}}
-function zxSpin(cv){const r=document.createElement("canvas");r.width=cv.height;r.height=cv.width;const g=r.getContext("2d");g.translate(r.width/2,r.height/2);g.rotate(Math.PI/2);g.drawImage(cv,-cv.width/2,-cv.height/2);return r}
-async function zxDecode(cv){try{await loadZX()}catch(e){return ""}
-let c=zxTry(cv,false);if(!c)c=zxTry(cv,true);if(!c)c=zxTry(zxSpin(cv),true);return c?digitsOf(c):""}
-async function decodeAny(cv){const a=await zxDecode(cv);return a||decodeCanvas(cv)||""}
+function codeDigits(t){let s=String(t??"").replace(/\u001d/g,"").replace(/^\][A-Za-z]\d/,"").trim();
+const m=s.match(/^(?:\(01\)\s*|01)(\d{14})/);if(m&&gtinOk(m[1])){const g=m[1];return g.startsWith("00")?g.slice(2):g[0]==="0"?g.slice(1):g}
+const d=digitsOf(s)||s.replace(/\D/g,"");return d.length===13&&d[0]==="0"?d.slice(1):d}
+let zwP=null,zwBad=false;
+function loadZW(){if(zwP)return zwP;
+zwP=loadScript("barcode/zxing-wasm.js").then(()=>{const Z=window.ZXingWASM;if(!Z)throw new Error("missing");
+Z.prepareZXingModule({overrides:{locateFile:(p,pre)=>String(p).endsWith(".wasm")?new URL("barcode/zxing_reader.wasm",location.href).href:pre+p}});return Z}).catch(e=>{zwP=null;throw e});return zwP}
+const ZW_F=["UPCA","UPCE","EAN13","EAN8","Code128","Code39","Code93","ITF","Codabar","QRCode","DataMatrix","PDF417"];
+async function zxDecode(cv){if(zwBad)return "";let Z;try{Z=await loadZW()}catch(e){zwBad=true;return ""}
+try{const id=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height);
+const r=await Z.readBarcodes(id,{formats:ZW_F,tryHarder:true,tryRotate:true,tryInvert:true,maxNumberOfSymbols:1});
+return r&&r[0]&&r[0].text?codeDigits(r[0].text):""}catch(e){zwBad=true;return ""}}
+async function decodeAny(cv){return (await zxDecode(cv))||decodeCanvas(cv)||""}
 async function jget(url,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||8000);
 try{const r=await fetch(url,{signal:ac.signal,mode:"cors",headers:{Accept:"application/json"}});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(tm)}}
 function dsldFields(l){const ss=(l.servingSizes||[])[0]||{},serve=[ss.minQuantity||ss.maxQuantity,ss.unit].filter(Boolean).join(" ");
@@ -369,6 +413,28 @@ for(const id of ids){const l=await jget("https://api.ods.od.nih.gov/dsld/v9/labe
 const u=String(l.upcSku||"").replace(/\D/g,"");if(!u)continue;if(u.padStart(14,"0")!==d.padStart(14,"0"))continue;
 return {source:"NIH DSLD supplement label",url:"https://dsld.od.nih.gov/label/"+id,fields:dsldFields(l)}}
 return null}
+function dsldNormTok(s){return (String(s||"").toLowerCase().replace(/([a-z])(-)([0-9])/g,"$1$3").replace(/([0-9])(-)([a-z])/g,"$1$3").match(/[a-z0-9]+/g)||[]).filter(x=>x.length>1)}
+function dsldScore(q,l){const w=dsldNormTok(q);if(!w.length)return 0;
+const nameToks=dsldNormTok(l.fullName||"");const brandToks=dsldNormTok(l.brandName||"");
+const nameSet=new Set(nameToks),brandSet=new Set(brandToks);
+let nameMatch=0,brandMatch=0;for(const t of w){if(nameSet.has(t))nameMatch++;if(brandSet.has(t))brandMatch++}
+let sc=(nameMatch*2+brandMatch)/(w.length*3);
+const nt=dsldNormTok((l.fullName||"")+" "+(l.brandName||"")).join(" ");
+const nq=dsldNormTok(q).join(" ");
+if(nq&&nt.includes(nq))sc+=0.15;
+if(l.offMarket===1)sc-=0.05;
+return sc}
+async function dsldNameLookup(name){const raw=String(name||"").replace(/\s+/g," ").trim();if(raw.length<2)return null;
+const q=await jget("https://api.ods.od.nih.gov/dsld/v9/search-filter?size=8&q="+encodeURIComponent(raw));
+const hits=((q&&q.hits)||[]).slice(0,8);const t0=Date.now();const cands=[];const seen=new Set();
+for(const h of hits){if(Date.now()-t0>12000)break;
+const l=await jget("https://api.ods.od.nih.gov/dsld/v9/label/"+encodeURIComponent(h._id));if(!l||!l.fullName)continue;
+const sc=dsldScore(raw,l);if(sc<0.2)continue;
+const key=((l.fullName||"")+"|"+(l.brandName||"")).toLowerCase();if(seen.has(key))continue;seen.add(key);
+cands.push({source:"NIH DSLD supplement label",url:"https://dsld.od.nih.gov/label/"+h._id,fields:dsldFields(l),_sc:sc,_api:h._score||0,_off:l.offMarket===1?1:0,_len:(l.fullName||"").length})}
+if(!cands.length)return null;
+cands.sort((a,b)=>b._sc-a._sc||a._off-b._off||a._len-b._len||b._api-a._api);
+return cands.slice(0,6).map(c=>{delete c._sc;delete c._api;delete c._off;delete c._len;return c})}
 function ndcVariants(d){const o=[],add=v=>{if(v&&!o.includes(v))o.push(v)};
 if(d.length===11){add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9));add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9,10));add(d.slice(0,5)+"-"+d.slice(5,9))}
 if(d.length===10){add(d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8));add(d.slice(0,4)+"-"+d.slice(4,8)+"-"+d.slice(8));add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9))}
@@ -386,6 +452,11 @@ async function offLookup(d){if(![8,12,13].includes(d.length))return null;
 const q=await jget("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(d)+".json?fields=product_name,generic_name,brands,ingredients_text,serving_size,quantity,manufacturer");
 const p=q&&q.product;if(!p)return null;const nm=(p.product_name||p.generic_name||"").trim();if(!nm)return null;
 return {source:"Open Food Facts",url:"https://world.openfoodfacts.org/product/"+d,fields:{name:nm,brand:(p.brands||"").split(",")[0].trim(),manufacturer:(p.manufacturer||"").trim(),amount:(p.serving_size||p.quantity||"").trim(),dose:(p.serving_size||"").trim(),ingredients:(p.ingredients_text||"").split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean).slice(0,40).join("\n")}}}
+async function upcItemLookup(d){if(![8,11,12,13,14].includes(d.length))return null;
+const q=await jget("https://api.upcitemdb.com/prod/trial/lookup?upc="+encodeURIComponent(d));
+const it=q&&Array.isArray(q.items)&&q.items[0];if(!it)return null;const nm=cap(it.title);if(!nm)return null;
+const f={name:nm,brand:cap(it.brand),notes:cap(it.description)};
+return {source:"UPCitemdb",url:"https://www.upcitemdb.com/upc/"+encodeURIComponent(d),fields:f}}
 function upcCk(b){let s=0;for(let i=b.length-1,w=3;i>=0;i--,w=4-w)s+=+b[i]*w;return String((10-s%10)%10)}
 function upcA(d){if(d.length===12)return d;
 if(d.length===13)return d[0]==="0"?d.slice(1):"";
@@ -433,29 +504,41 @@ const pk=cap(((best.packaging||[])[0]||{}).description);
 const f={name:bn||gn,manufacturer:cap(best.labeler_name),amount:ai.join("; "),ingredients:ai.join("\n"),code:cap(best.product_ndc)};
 const nt=[best.dosage_form?"Form: "+cap(best.dosage_form):"",pk?"Pack: "+pk:""].filter(Boolean).join(". ");if(nt)f.notes=nt;
 return {source:"FDA drug directory (openFDA)",url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="+encodeURIComponent(cap(best.product_ndc)||raw),fields:f}}
-async function look(code){const dig=digitsOf(code===undefined?S.scan.code:code);
+async function look(code){const dig=codeDigits(code===undefined?S.scan.code:code);
 if(!dig){S.scan.msg="Scan or type a barcode first.";S.scan.err=true;return render()}
 if(!S.scan.on){S.scan.msg="Online lookup is off. Tick the box under the barcode to use it.";S.scan.err=true;return render()}
 if(S.scan.busy)return;
-S.scan.busy=true;S.scan.look=null;S.scan.err=false;S.scan.msg="Checking public databases for "+dig+"…";say(S.scan.msg);if(!S.edit)render();
+S.scan.busy=true;S.scan.look=null;S.scan.looks=[];S.scan.err=false;S.scan.at="barcode";S.scan.msg="Checking public databases for "+dig+"…";say(S.scan.msg);if(!S.edit)render();
 let r=null;const t0=Date.now();
 try{if(dig.length>=12)r=await dsldLookup(dig);
 if(!r&&Date.now()-t0<11000)r=await drugLabelLookup(dig);
 if(!r&&Date.now()-t0<15000)r=await fdaLookup(ndcFromUpc(dig)||dig);
-if(!r&&Date.now()-t0<18000)r=await offLookup(dig)}catch(e){}
+if(!r&&Date.now()-t0<18000)r=await offLookup(dig);
+if(!r&&Date.now()-t0<23000)r=await upcItemLookup(dig)}catch(e){}
 S.scan.busy=false;
 if(r&&r.fields&&Object.keys(r.fields).length){S.scan.look=r;S.scan.msg="Possible match from "+r.source+". Check every field against your product."}
-else{S.scan.msg="No product was found in the public databases for "+dig+". If this is a drug box, use the name search in step 2. Otherwise enter the details by hand.";S.scan.err=true}
+else{S.scan.msg="No product was found in the public databases for "+dig+". Use Find drug or Find supplement by name to search with the name on the box or bottle. A pharmacy label with an internal Rx number will not match a public database. Otherwise enter the details by hand.";S.scan.err=true}
 say(S.scan.msg);if(!S.edit)render()}
 async function drugSearch(){const nm=String(S.scan.dn||"").trim();
 if(nm.length<3){S.scan.msg="Type the drug name from the box first (at least three letters).";S.scan.err=true;say(S.scan.msg);return render()}
 if(!S.scan.on){S.scan.msg="Online lookup is off. Tick the box under the barcode to use it.";S.scan.err=true;say(S.scan.msg);return render()}
 if(S.scan.busy)return;
-S.scan.busy=true;S.scan.look=null;S.scan.err=false;S.scan.msg="Searching the FDA drug directory for “"+nm+"”…";say(S.scan.msg);if(!S.edit)render();
+S.scan.busy=true;S.scan.look=null;S.scan.looks=[];S.scan.err=false;S.scan.msg="Searching the FDA drug directory for “"+nm+"”…";say(S.scan.msg);if(!S.edit)render();
 let r=null;try{r=await drugNameLookup(nm)}catch(e){}
 S.scan.busy=false;
 if(r&&r.fields&&r.fields.name){S.scan.look=r;S.scan.msg="Possible match from "+r.source+". Check every field against your box."}
 else{S.scan.msg="No drug was found for “"+nm+"”. Try the exact name from the front of the box, or fewer words. You can also enter the details by hand.";S.scan.err=true}
+say(S.scan.msg);if(!S.edit)render()}
+async function suppSearch(){const nm=String(S.scan.dn||"").trim();
+if(nm.length<2){S.scan.msg="Type the supplement name from the bottle first (at least two letters).";S.scan.err=true;say(S.scan.msg);return render()}
+if(!S.scan.on){S.scan.msg="Online lookup is off. Tick the box under the barcode to use it.";S.scan.err=true;say(S.scan.msg);return render()}
+if(S.scan.busy)return;
+S.scan.busy=true;S.scan.look=null;S.scan.looks=[];S.scan.err=false;S.scan.msg="Searching the NIH supplement label database for “"+nm+"”…";say(S.scan.msg);if(!S.edit)render();
+let r=null;try{r=await dsldNameLookup(nm)}catch(e){}
+S.scan.busy=false;
+if(Array.isArray(r)&&r.length){S.scan.looks=r;S.scan.msg=r.length+" possible supplement label(s) found. Pick the one on your bottle."}
+else if(r&&r.fields&&r.fields.name){S.scan.look=r;S.scan.msg="Possible match from "+r.source+". Check every field against your bottle."}
+else{S.scan.msg="No supplement was found for “"+nm+"”. Try the brand or the exact name from the label, or fewer words. You can also enter the details by hand.";S.scan.err=true}
 say(S.scan.msg);if(!S.edit)render()}
 let ocrW=null,ocrP=null;
 async function tWorker(){if(ocrW)return ocrW;
@@ -515,12 +598,16 @@ const data=(d&&d.data)||{},text=String(data.text||"").replace(/\u00a0/g," ").tri
 const chars=text.replace(/\s/g,"").length,conf=typeof data.confidence==="number"?data.confidence:0;
 const lay=[];try{for(const l of ocrLines(data)){const bb=l.bbox||{};lay.push({t:(l.text||"").trim(),c:l.confidence||0,h:(bb.y1-bb.y0)||0,y0:bb.y0||0,x0:bb.x0||0,x1:bb.x1||0,bl:l.baseline||null})}}catch(e){}
 const ls=lay.filter(x=>x.t);return {text,chars,confidence:conf,score:chars?conf*Math.log(1+chars)*Math.log(1+Math.max(1,ls.length)):0,mode,lines:ls}}
+const cleanOCR=t=>{const A=String(t||"").split("\n");let i=0;while(i<A.length&&!/[A-Za-z]{4,}/.test(A[i]))i++;return (i<A.length?A.slice(i):A).join("\n").trim()};
 function rotAny(src,deg){const a=deg*Math.PI/180,co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a));
 const cv=document.createElement("canvas");cv.width=Math.ceil(src.width*co+src.height*si);cv.height=Math.ceil(src.width*si+src.height*co);
 const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.translate(cv.width/2,cv.height/2);g.rotate(a);g.drawImage(src,-src.width/2,-src.height/2);return cv}
 function cropUp(src){const cw=Math.round(src.width*0.62),ch=Math.round(src.height*0.62),x=Math.round((src.width-cw)/2),y=Math.round((src.height-ch)/2);
 const sc=Math.min(3,1900/Math.max(cw,ch)),cv=document.createElement("canvas");cv.width=Math.round(cw*sc);cv.height=Math.round(ch*sc);
 const g=cv.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(src,x,y,cw,ch,0,0,cv.width,cv.height);return cv}
+function cropWide(src){const w=Math.round(src.width*0.78),h=Math.round(src.height*0.78),x=Math.round((src.width-w)/2),y=Math.round((src.height-h)/2);
+const sc=Math.min(4,2200/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+const g=cv.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(src,x,y,w,h,0,0,cv.width,cv.height);return cv}
 function skewAngle(src){const W=Math.min(520,src.width),H=Math.max(1,Math.round(src.height*W/src.width));
 const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(src,0,0,W,H);
 const d=g.getImageData(0,0,W,H).data,n=W*H,gray=new Uint8Array(n);let lo=255,hi=0;
@@ -547,17 +634,47 @@ if(!best||best.chars<80)keep(await ocrPass(w,src,"plain","6"));
 if(!best)throw new Error("ocr-failed");
 const amtRows=(best.text.match(/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|kg|ml|iu|g|%)\b/gi)||[]).length;
 if(amtRows<2||best.confidence<60){const cr=cropUp(src);keepX(await ocrPass(w,cr,"flat","11"));keepX(await ocrPass(w,cr,"sharp","11"))}
-if(all.length>1){const rowsOf=r=>{try{const f=parseLabel(r.text,"supp",r.lines,"");return f.ingredients?f.ingredients.split("\n").filter(Boolean).length:0}catch(e){return 0}};
-let pick=best,pRows=rowsOf(best);
-for(const r of all){if(r===best||r.score<best.score*0.7)continue;const n=rowsOf(r);if(n>pRows||(n===pRows&&r.score>pick.score)){pick=r;pRows=n}}
-best=pick}
+keep(await ocrPass(w,cropWide(src),"sharp","11"));
+if(all.length){const floor=Math.max(120,Math.round(best.chars*0.55)),solid=all.filter(r=>r.chars>=floor);
+solid.sort((a,b)=>b.confidence-a.confidence||b.score-a.score);if(solid.length)best=solid[0]}
 best.extra=extra?extra.text:"";return best}
 async function dl(n,t,m){const b=t instanceof Blob?t:new Blob([t],{type:m});try{const d=window.claude&&claude.use?await claude.use("downloads"):null;if(d)await d.save({filename:n,data:b});else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click()}say("Saved "+n+".")}catch(e){say("The file wasn’t saved"+(e&&e.code?" ("+e.code+")":"")+".")}}
 function useDraft(c,f,prov){const it=blank(c);Object.assign(it.f,f);Object.keys(f).forEach(k=>it.p[k]=prov);S.edit=it;render();window.scrollTo(0,0)}
-function setCode(c){const d=String(c||"").replace(/\D/g,"");if(!d)return;
+function setCode(c){const d=codeDigits(c);if(!d)return;
 S.scan.code=d;S.scan.res={digits:d,valid:[8,10,11,12,13,14].includes(d.length),ck:d.length>7&&gtinOk(d),m:REF.find(r=>r.code.padStart(14,"0")===d.padStart(14,"0"))};
-S.scan.err=false;S.scan.look=null;S.scan.msg="Barcode read. Nothing has been filled in for you yet.";render();
+S.scan.err=false;S.scan.look=null;S.scan.at="barcode";S.scan.msg="Barcode read. Nothing has been filled in for you yet.";render();
 if(S.scan.on)look(d)}
+async function camApply(list){if(!stream)return false;const tr=stream.getVideoTracks()[0];if(!tr||!tr.applyConstraints)return false;try{await tr.applyConstraints({advanced:list});return true}catch(e){return false}}
+async function camTap(e){if(!S.scan.cam)return;const v=$("#vid");if(!v)return;
+if(!S.scan.zcap.focus&&!S.scan.zcap.poi){say("Tap to focus is not available on this camera.");return}
+const r=v.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+const adv=[];if(S.scan.zcap.focus)adv.push({focusMode:"single-shot"});if(S.scan.zcap.poi)adv.push({pointsOfInterest:[{x,y}]});
+const ok=await camApply(adv);say(ok?"Trying to focus at the tapped spot.":"This camera did not accept focus at that spot.")}
+async function mountVid(){const v=$("#vid");if(!v||!stream)return;if(v.srcObject!==stream)v.srcObject=stream;
+if(!v.dataset.tap){v.dataset.tap="1";v.addEventListener("click",camTap)}
+try{await v.play()}catch(e){}}
+async function camStart(){
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.scan.msg="This browser or page doesn’t allow camera access. Use “Take a photo of the barcode” below, or type the number.";return render()}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+S.scan.cam=true;S.scan.msg="";S.scan.err=false;
+const tr=stream.getVideoTracks()[0],cap=(tr&&tr.getCapabilities)?tr.getCapabilities():{};
+const zc=cap.zoom&&typeof cap.zoom==="object"&&cap.zoom.max>cap.zoom.min?cap.zoom:null;
+S.scan.zcap={torch:cap.torch===true,zoom:zc,focus:Array.isArray(cap.focusMode)&&(cap.focusMode.includes("single-shot")||cap.focusMode.includes("manual")),poi:cap.pointsOfInterest===true};
+S.scan.torch=false;S.scan.zoomV=zc?Math.min(zc.max,Math.max(zc.min,1)):null;
+render();await mountVid();
+const cv=document.createElement("canvas");
+timer=setInterval(async()=>{const v=$("#vid");if(!v||!v.videoWidth||camBusy)return;camBusy=true;
+try{const sc=Math.min(1,720/v.videoWidth);cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);const c=await decodeAny(cv);if(c){stopCam();setCode(c)}}finally{camBusy=false}},400)}
+catch{stopCam();S.scan.msg="The camera couldn’t be opened. Your browser may have blocked it, or this page’s host may not allow camera use. Use “Take a photo of the barcode” below, or type the number.";render()}}
+function saveSes(){const data={app:"med-organizer",version:1,saved:today(),items:S.items.map(i=>({cat:i.cat==="rx"?"rx":"supp",f:i.f,p:i.p,status:STATS.includes(i.status)?i.status:"Needs verification",reviewed:i.reviewed||"",archived:!!i.archived,sample:!!i.sample}))};return dl("med-list-"+today()+".json",JSON.stringify(data,null,2),"application/json")}
+function readSes(text){let d;try{d=JSON.parse(text)}catch(e){return null}
+if(!d||d.app!=="med-organizer"||d.version!==1||!Array.isArray(d.items)||d.items.length>1000)return null;
+const out=[];for(const x of d.items){if(!x||typeof x!=="object")continue;const it=blank(x.cat==="rx"?"rx":"supp"),f=x.f&&typeof x.f==="object"?x.f:{};
+FIELDS.forEach(([k])=>{const v=String(f[k]??"").slice(0,2000).trim();if(v){it.f[k]=v;it.p[k]=PROV.includes(x.p&&x.p[k])?x.p[k]:"Unverified"}});
+it.status=STATS.includes(x.status)?x.status:"Needs verification";it.reviewed=/^\d{4}-\d{2}-\d{2}$/.test(String(x.reviewed||""))?x.reviewed:"";it.archived=!!x.archived;it.sample=!!x.sample;it.isNew=false;out.push(it)}
+return out}
+async function offOn(){off.state="no";if("serviceWorker"in navigator){try{await navigator.serviceWorker.register("./sw.js");off.state="on"}catch(e){off.state="no"}}if(S.tab==="more"&&!S.edit)render()}
+async function offOff(){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();if("caches"in window){const ks=await caches.keys();for(const k of ks)await caches.delete(k)}off.state="off";say("Offline use is turned off and its cached files are removed.")}catch(e){say("Could not turn offline use off here.")}if(S.tab==="more"&&!S.edit)render()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,it=S.items.find(i=>i.id===id);
 if(a==="go")return go(b.dataset.t);
 if(a==="ask"){if(!S.items.length&&!S.scan.img)return reset();S.clr=true;return render()}
@@ -575,29 +692,37 @@ if(a==="sample"){S.items=[{n:"Demo Lisinopril-like tablet",c:"rx",f:{name:"Sampl
 if(a==="check")return setCode($("#bc").value);
 if(a==="lookup"){const v=$("#bc");if(v)S.scan.code=v.value;return look()}
 if(a==="dnlook"){const v=$("#dn");if(v)S.scan.dn=v.value;return drugSearch()}
-if(a==="useLook"){const src=S.scan.look&&S.scan.look.fields;if(!src)return;const it=blank(b.dataset.c);
+if(a==="useLook"){let src=null;if(b.dataset.i!==undefined&&Array.isArray(S.scan.looks)){const c=S.scan.looks[+b.dataset.i];if(c)src=c.fields}else src=S.scan.look&&S.scan.look.fields;if(!src)return;const it=blank(b.dataset.c);
 const KEYS=FIELDS.map(x=>x[0]);
 Object.keys(src).forEach(k=>{const v=String(src[k]||"").trim();if(v&&KEYS.includes(k)){it.f[k]=v;it.p[k]="Found in a public product database"}});
 if(!it.f.code&&S.scan.res){it.f.code=S.scan.res.digits;it.p.code="Found in a public product database"}
-it.status="Needs verification";S.edit=it;S.scan.look=null;render();window.scrollTo(0,0);return}
-if(a==="cam"){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.scan.msg="This browser or page doesn’t allow camera access. Use “Take photo of barcode” below, or type the number.";return render()}
-try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});S.scan.cam=true;S.scan.msg="";render();const v=$("#vid");v.srcObject=stream;await v.play();const cv=document.createElement("canvas");timer=setInterval(async()=>{if(!v.videoWidth||camBusy)return;camBusy=true;try{const sc=Math.min(1,720/v.videoWidth);cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);const c=await decodeAny(cv);if(c){stopCam();setCode(c)}}finally{camBusy=false}},400)}catch{stopCam();S.scan.msg="The camera couldn’t be opened. Your browser may have blocked it, or this page’s host may not allow camera use. Use “Take photo of barcode” below, or type the number.";render()}return}
+it.status="Needs verification";S.edit=it;S.scan.look=null;S.scan.looks=[];render();window.scrollTo(0,0);return}
+if(a==="cam")return camStart();
 if(a==="stopcam"){stopCam();return render()}
+if(a==="torch"){const on=!S.scan.torch;const ok=await camApply([{torch:on}]);if(ok){S.scan.torch=on;say(on?"Light is on.":"Light is off.")}else say("The camera did not accept the light change.");return render()}
+if(a==="supplook"){const v=$("#dn");if(v)S.scan.dn=v.value;return suppSearch()}
+if(a==="saveSes")return saveSes();
+if(a==="openYes"){if(!S.openPend)return;S.items=S.openPend;S.openPend=null;say("Opened "+S.items.length+" item(s) from the file.");return go("inv")}
+if(a==="openNo"){S.openPend=null;say("Your list was not changed.");return render()}
+if(a==="big"){S.big=!S.big;return render()}
+if(a==="hi"){S.hi=!S.hi;return render()}
+if(a==="offoff")return offOff();
+if(a==="offon")return offOn();
 if(a==="usematch"){const m=S.scan.res.m;return useDraft(m.cat,{...m.f,code:m.code},"Verified local product reference")}
 if(a==="manual"){S.edit=blank("supp");S.edit.f.code=S.scan.res.digits;S.edit.p.code="Extracted from a label";return render()}
 if(a==="ocr"){if(!S.scan.img){S.scan.msg="Add a label photo first.";S.scan.err=true;return render()}
-S.scan.ocrBusy=true;S.scan.err=false;S.scan.msg="Reading text. The first run can take 10 to 20 seconds.";say(S.scan.msg);render();
+S.scan.ocrBusy=true;S.scan.err=false;S.scan.at="ocr";S.scan.msg="Reading text. This can take 10 to 30 seconds on a phone. A round label takes longer.";say(S.scan.msg);render();
 try{const im=new Image();im.src=S.scan.img;await im.decode();
 const cv=document.createElement("canvas");cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
 let d=null;try{d=await runOCR(cv)}catch(e){if(!("TextDetector"in window))throw e;const rt=await new TextDetector().detect(im);d={text:rt.map(x=>x.rawValue).join("\n"),confidence:0,lines:[]}}
-const txt=String(d.text||"").trim();S.scan.txt=txt;S.scan.lay=d.lines&&d.lines.length?d.lines:null;S.scan.x=d.extra||"";S.scan.ocrBusy=false;
+const txt=cleanOCR(String(d.text||"").trim());S.scan.txt=txt;S.scan.lay=d.lines&&d.lines.length?d.lines:null;S.scan.x=d.extra||"";S.scan.ocrBusy=false;
 if(!txt){S.scan.msg="No text was found. Move closer, avoid glare, and keep the label flat and level.";S.scan.err=true}
 else if(d.confidence&&d.confidence<55){S.scan.msg="The read looks unreliable (average confidence "+Math.round(d.confidence)+"%). Try a sharper, closer, straighter photo, or type the text. Check every word before you extract.";S.scan.err=true}
 else if(d.confidence&&d.confidence<80){S.scan.msg="Text was read, but the photo was hard (average confidence "+Math.round(d.confidence)+"%). Some words may be wrong or missing. Check every line, or retake the photo with more light and less glare.";S.scan.err=true}
 else{S.scan.msg="Text was read on your device"+(d.confidence?" (average confidence "+Math.round(d.confidence)+"%)":"")+". Check it, then choose Extract.";S.scan.err=false}
 if(!S.scan.code){const bc=await zxDecode(cv);if(bc){S.scan.code=bc;S.scan.msg+=" A barcode was also found in the photo; press Check barcode."}}}
 catch(e){S.scan.ocrBusy=false;S.scan.err=true;
-S.scan.msg=(e&&(e.message==="missing"||e.message==="novendor"))?"The text reader could not load. Run start.py once to download it, or type the label text below.":"The text reader could not run on this photo. Try a smaller photo, or type the label text below."}
+S.scan.msg=(e&&e.message==="missing")?"The text reader could not load. Run start.py once to download it, or type the label text below.":"The text reader could not run on this photo. Try a smaller photo, or type the label text below."}
 say(S.scan.msg);return render()}
 if(a==="parse"){const t=($("#lt")||{}).value||"";S.scan.txt=t;if(!t.trim()){say("Type or paste the label text first.");return render()}
 const f=parseLabel(t,b.dataset.c,S.scan.lay,S.scan.x),n=Object.keys(f).length;
@@ -605,6 +730,8 @@ if(!n){S.scan.msg="No fields could be identified. Please enter details by hand."
 if(!f.code&&S.scan.res)f.code=S.scan.res.digits;
 say("Found "+n+" field(s). Check each one against the pack.");return useDraft(b.dataset.c,f,"Extracted from a label")}
 if(a==="libq"){S.lq=b.dataset.q;return render()}
+if(a==="saveRep"){const f=($("#rf")||{}).value||"pdf";if(f==="pdf")return dl("report.pdf",pdf(repData(S.rep,false)));if(f==="xlsx")return dl("inventory.xlsx",xlsx());return dl("report."+f,f==="csv"?csv():repData(S.rep,f==="txt"),f==="csv"?"text/csv":"text/plain")}
+if(a==="print"){window.print();return}
 if(a==="exp"){const f=b.dataset.f;if(f==="pdf")return dl("report.pdf",pdf(repData(S.rep,false)));if(f==="xlsx")return dl("inventory.xlsx",xlsx());return dl("report."+f,f==="csv"?csv():repData(S.rep,f==="md"),f==="csv"?"text/csv":"text/plain")}
 if(a==="copy"){const t=repData(S.rep,false);try{await navigator.clipboard.writeText(t);say("Summary copied.")}catch{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch{}x.remove();say(ok?"Summary copied.":"Copying was blocked. Select the preview text and copy it by hand.")}}});
 document.addEventListener("submit",e=>{if(e.target.id!=="ef")return;e.preventDefault();const it=S.edit,fd=new FormData(e.target),first=!S.items.length&&it.isNew;
@@ -615,13 +742,21 @@ else if(src&&src!=="Not available"&&src!==base)it.p[k]=src;
 else if(!it.p[k]||it.p[k]==="Not available")it.p[k]=(!src||src==="Not available")?"Entered manually":src});
 it.status=fd.get("st");it.reviewed=fd.get("rv")||"";if(it.isNew){it.isNew=false;S.items.push(it)}
 if(first)S.noticed=true;S.edit=null;const d=dups(it);say(d.length?"Saved. This looks similar to an existing item; please review for duplicates.":"Item saved.");render()});
-document.addEventListener("input",e=>{const t=e.target.id;if(t==="q"){S.q=e.target.value;$("#list").innerHTML=listHtml()}if(t==="lq"){S.lq=e.target.value;$("#libl").innerHTML=libHtml()}if(t==="bc")S.scan.code=e.target.value;if(t==="dn")S.scan.dn=e.target.value;if(t==="lt"){S.scan.txt=e.target.value;S.scan.lay=null;S.scan.x=""}});
+document.addEventListener("input",e=>{const t=e.target.id;if(t==="q"){S.q=e.target.value;$("#list").innerHTML=listHtml()}if(t==="lq"){S.lq=e.target.value;$("#libl").innerHTML=libHtml()}if(t==="bc")S.scan.code=e.target.value;if(t==="dn")S.scan.dn=e.target.value;if(t==="lt"){S.scan.txt=e.target.value;S.scan.lay=null;S.scan.x=""}
+if(t==="f_ingredients"&&S.edit){S.edit.f.ingredients=e.target.value;const p=$("#ingprev");if(p)p.innerHTML=ingPrevHtml(S.edit)}});
 document.addEventListener("change",async e=>{const t=e.target.id;if(t==="fc"){S.cat=e.target.value;$("#list").innerHTML=listHtml()}
-if(t==="fa"){S.arch=e.target.checked;$("#list").innerHTML=listHtml()}if(t==="rt"){S.rep=e.target.value;render()}
+if(t==="fa"){S.arch=e.target.checked;$("#list").innerHTML=listHtml()}if(t==="rt"){S.rep=e.target.value;render()}if(t==="rf")S.rf=e.target.value;
 if(t==="lk"){S.scan.on=e.target.checked;render();if(S.scan.on&&S.scan.res)look(S.scan.res.digits);return}
+if(t==="zoom"){const v=+e.target.value;S.scan.zoomV=v;const l=$("#zval");if(l)l.textContent=v;await camApply([{zoom:v}]);return}
+if(t==="openses"){const sf=e.target.files&&e.target.files[0];e.target.value="";if(!sf)return;
+if(sf.size>2e6){say("That file is too large to be a saved list.");return render()}
+let text="";try{text=await sf.text()}catch(err){say("The file could not be read.");return render()}
+const items=readSes(text);if(!items){say("That file is not a saved list from this page.");return render()}
+if(S.items.length){S.openPend=items;S.tab="more";return render()}
+S.items=items;S.openPend=null;say("Opened "+items.length+" item(s) from the file.");if(S.tab==="inv")return render();return go("inv")}
 const file=e.target.files&&e.target.files[0];if(!file)return;
 if(t==="limg"||t==="limg2"){if(S.scan.img)URL.revokeObjectURL(S.scan.img);S.scan.img=URL.createObjectURL(file);return render()}
-if(t==="bimg"||t==="bimg2"){try{const bm=await createImageBitmap(file),sc=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(bm,0,0,cv.width,cv.height);let c=await zxDecode(cv);if(!c)c=decodeCanvas(cv);if(!c&&"BarcodeDetector"in window){try{const r=await new BarcodeDetector().detect(bm);if(r[0])c=String(r[0].rawValue).replace(/\D/g,"")}catch{}}if(c)return setCode(c);S.scan.msg="No barcode was found. Try a sharp, close photo with the bars filling most of the width and no glare, or type the number."}catch(e){S.scan.msg="That photo couldn’t be opened. Try another photo or type the number."}render()}});
+if(t==="bimg"||t==="bimg2"){try{const bm=await createImageBitmap(file),sc=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(bm,0,0,cv.width,cv.height);let c=await decodeAny(cv);if(!c)c=await zxDecode(cropUp(cv));if(!c&&"BarcodeDetector"in window){try{const r=await new BarcodeDetector().detect(bm);if(r[0])c=codeDigits(r[0].rawValue)}catch{}}if(c)return setCode(c);S.scan.msg="No barcode was found. Fill the frame with the bars, avoid glare, and turn a round bottle so the bars face you. You can also type the number."}catch(e){S.scan.msg="That photo couldn’t be opened. Try another photo or type the number."}render()}});
 addEventListener("pagehide",()=>stopCam());
-render();
+offOn();render();
 </script></body></html>

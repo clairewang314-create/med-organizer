@@ -7,7 +7,7 @@ What it does:
   1. First run only: downloads two open-source helper libraries
      into this folder, next to the page.
        ocr/      Tesseract.js text reader and English language data (Apache-2.0)
-       barcode/  ZXing barcode reader (Apache-2.0)
+       barcode/  zxing-wasm barcode reader (MIT) with ZXing-C++ (Apache-2.0)
      Only open-source code and language data are downloaded from
      registry.npmjs.org. No personal data is sent.
   2. Starts a small web server that listens ONLY on your own computer
@@ -25,7 +25,7 @@ OCR_PKGS = [
     ("tesseract.js-core", "5.1.1"),
     ("@tesseract.js-data/eng", "latest"),
 ]
-ZX_PKG = ("@zxing/library", "0.23.0")
+ZXW_PKG = ("zxing-wasm", "3.1.9")
 
 
 def fetch(url):
@@ -47,9 +47,11 @@ def have_ocr():
         x.startswith("tesseract-core") for x in f)
 
 
-def have_zx():
-    p = os.path.join(BAR, "zxing.min.js")
-    return os.path.isfile(p) and os.path.getsize(p) > 100000
+def have_zxw():
+    js = os.path.join(BAR, "zxing-wasm.js")
+    wasm = os.path.join(BAR, "zxing_reader.wasm")
+    return (os.path.isfile(js) and os.path.getsize(js) > 30000
+            and os.path.isfile(wasm) and os.path.getsize(wasm) > 500000)
 
 
 def save(folder, name, data):
@@ -86,18 +88,20 @@ def setup_ocr(get=fetch):
         raise RuntimeError("Some text reader files were not found in the downloaded packages.")
 
 
-def setup_barcode(get=fetch):
-    print(f"Downloading {ZX_PKG[0]} ...")
-    tar = tarball(ZX_PKG[0], ZX_PKG[1], get)
+def setup_zxw(get=fetch):
+    print(f"Downloading {ZXW_PKG[0]} ...")
+    tar = tarball(ZXW_PKG[0], ZXW_PKG[1], get)
     for m in tar.getmembers():
         if not m.isfile():
             continue
-        if m.name.endswith("umd/index.min.js"):
-            save(BAR, "zxing.min.js", tar.extractfile(m).read())
+        if m.name.endswith("dist/iife/reader/index.js"):
+            save(BAR, "zxing-wasm.js", tar.extractfile(m).read())
+        elif m.name.endswith("dist/reader/zxing_reader.wasm"):
+            save(BAR, "zxing_reader.wasm", tar.extractfile(m).read())
         elif m.name.endswith("/LICENSE"):
-            save(BAR, "LICENSE-zxing.txt", tar.extractfile(m).read())
-    if not have_zx():
-        raise RuntimeError("The barcode reader file was not found in the downloaded package.")
+            save(BAR, "LICENSE-zxing-wasm.txt", tar.extractfile(m).read())
+    if not have_zxw():
+        raise RuntimeError("The WebAssembly barcode reader files were not found in the downloaded package.")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -140,19 +144,19 @@ def main():
             print("You can still use the page by typing label text and using the barcode field.\n")
     else:
         print("Text reader files already present.")
-    if not have_zx():
+    if not have_zxw():
         try:
-            setup_barcode()
+            setup_zxw()
         except Exception as e:
-            print("\nCould not download the barcode reader:", e)
+            print("\nCould not download the WebAssembly barcode reader:", e)
             print("The page falls back to its simpler built-in reader.\n")
     else:
-        print("Barcode reader already present.")
+        print("WebAssembly barcode reader already present.")
     if "--setup-only" in sys.argv:
         print("\nTo publish, upload the whole folder to any HTTPS static host:")
-        print(f"  {pg}, the 'ocr' folder and the 'barcode' folder.")
+        print(f"  {pg}, sw.js, the 'ocr' folder and the 'barcode' folder.")
         print("Visitors then need no setup.")
-        sys.exit(0 if have_ocr() and have_zx() else 1)
+        sys.exit(0 if have_ocr() and have_zxw() else 1)
     serve(pg)
 
 
