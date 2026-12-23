@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Session Medication &amp; Supplement Organizer</title>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:; font-src 'none'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' blob: data: https://api.ods.od.nih.gov https://world.openfoodfacts.org https://api.fda.gov">
+<meta name="claude:search" content="A privacy-first organizer for prescription medications and dietary supplements. Everything stays in temporary browser memory and disappears on refresh. Add items by barcode or by hand, browse ingredient education links, and build appointment reports. High-contrast, large-text design for older adults.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf6;--ink:#17212b;--mut:#44515c;--line:#b9c3ca;--card:#fff;--acc:#134e6f;--on:#fff;--warn:#fff1cc;--warnT:#5c3d00;--ok:#e1f2e4;--okT:#17501f;--bad:#fbe4e1;--badT:#7a1c12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--ink:#eef2f4;--mut:#b4c0c8;--line:#3b4a55;--card:#18232b;--acc:#8cc8e8;--on:#08202e;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}}
+:root[data-theme="dark"]{--bg:#10181e;--ink:#eef2f4;--mut:#b4c0c8;--line:#3b4a55;--card:#18232b;--acc:#8cc8e8;--on:#08202e;--warn:#3d3210;--warnT:#ffe3a1;--ok:#14341b;--okT:#b9e8c0;--bad:#431a15;--badT:#ffc9c1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;margin:.2em 0 .5em}h1{font-size:1.7rem}h2{font-size:1.45rem}h3{font-size:1.2rem}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:2px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
+main{max-width:980px;margin:0 auto;padding:20px}footer{max-width:980px;margin:0 auto;padding:20px;color:var(--mut);font-size:.9rem}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid var(--acc);background:var(--card);cursor:pointer;font-weight:600}
+button.p,nav button[aria-current=page]{background:var(--acc);color:var(--on)}button.big{min-height:76px;font-size:1.15rem;flex:1 1 220px}
+button.d{border-color:var(--badT);color:var(--badT)}
+input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card)}
+textarea{min-height:90px}label{display:block;font-weight:600;margin:12px 0 4px}
+summary{padding:10px 0;min-height:48px;cursor:pointer}
+:focus-visible{outline:4px solid #e08a00;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{font-size:2rem;font-family:Georgia,serif;font-weight:700}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.85rem;font-weight:700;background:var(--line);color:var(--ink)}
+.ok{background:var(--ok);color:var(--okT)}.warn{background:var(--warn);color:var(--warnT)}.bad{background:var(--bad);color:var(--badT)}
+p.warn,p.ok,p.bad,div.warn,div.ok,div.bad{padding:10px 14px;border-radius:8px}div.found{padding:12px 16px;border-radius:8px;border:2px solid var(--acc);background:var(--card)}
+dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 14px;margin:8px 0}dt{font-weight:700;color:var(--mut)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}dl.lk{display:block}dl.lk dt{margin-top:10px}dl.lk dd{display:block;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 18px}.pic{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line)}
+pre.rep{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:16px;border-radius:8px}
+label.tag{cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:2px solid var(--acc);border-radius:10px;background:var(--card);font-size:1rem;font-weight:600}label.tag:focus-within{outline:4px solid #e08a00}.vh{position:absolute;opacity:0;width:1px;height:1px;min-height:0}a{color:var(--acc)}small,.mut{color:var(--mut)}video{max-width:100%;border-radius:8px}.cand{border-top:1px solid var(--line);padding:10px 0}figure.ph{margin:12px 0;break-inside:avoid}figure.ph img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}figure.ph figcaption{font-size:.92rem;margin-top:4px}table.ing{width:100%;border-collapse:collapse;margin:4px 0}table.ing th{text-align:left;color:var(--mut);font-size:.9rem;padding:6px 10px 6px 0;border-bottom:2px solid var(--line)}table.ing td{vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}table.ing td:first-child{width:62%}table.ing button{margin-top:6px;min-height:44px;padding:4px 12px;font-size:.92rem}p.chips{line-height:2.2;margin:4px 0}.gv{position:relative;max-width:560px;margin:10px 0;overflow:hidden;border-radius:8px}.gv video{display:block;width:100%;height:auto;background:#000;border-radius:0}.gf{position:absolute;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+@media(max-width:480px){header{padding:10px 12px;gap:8px}header h1{font-size:1.3rem}header small{font-size:.85rem}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:thin}nav button{flex:0 0 auto;min-height:44px;padding:6px 12px;font-size:.95rem}nav::-webkit-scrollbar{height:5px}nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+main{padding:14px 12px}#live{padding:0 12px}footer{padding:16px 12px}.card{padding:14px 12px}
+.two{grid-template-columns:1fr;gap:0}
+.found{padding:12px}.found a[href]{display:inline-block;padding:10px 2px;min-height:44px}}
+@media print{header,nav,footer,.np{display:none!important}body{background:#fff;color:#000}pre.rep{border:0;color:#000;background:#fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div><h1 style="margin:0">Medication &amp; Supplement Organizer</h1><small>Temporary session · nothing is saved</small></div><button id="clr" data-a="ask" class="d">Clear Session Data</button></header>
+<nav id="nav" aria-label="Main"></nav>
+<main id="main" tabindex="-1"></main>
+<div id="live" role="status" aria-live="polite" style="max-width:980px;margin:0 auto;padding:0 20px"></div>
+<footer>Educational information is provided for general reference. Discuss questions about medications and supplements with a qualified healthcare professional. This tool does not diagnose, recommend, or check interactions.<br><span id="ver">Page version 2026-12-23 v10</span></footer>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10),DISC="Educational information is provided for general reference. Discuss questions about medications and supplements with a qualified healthcare professional.";
+const NOTICE="Your information is temporary and is not saved. Closing or refreshing this page will erase your current inventory. Generate and download any reports you want to keep before leaving.";
+const FIELDS=[["name","Name","t"],["brand","Brand","t"],["manufacturer","Maker (the company named on the label)","t"],["amount","Strength or serving size","t"],["dose","How much you take","t"],["directions","Directions","a"],["frequency","How often","t"],["time","When you take it","t"],["code","Barcode or NDC","t"],["ingredients","Active ingredients","a"],["other","Other ingredients","a"],["start","Started","d"],["end","Stopped","d"],["notes","Notes","a"]];
+const MAIN=["name","brand","manufacturer","amount","dose","frequency","time","directions","ingredients"],MORE=["code","other","start","end","notes"];
+const DL={dose:["1 tablet","2 tablets","1 capsule","2 capsules","1 softgel","2 softgels","1 teaspoon","5 mL","10 mL","1 drop","1 patch","1 puff"],frequency:["Once daily","Twice daily","Three times daily","Every other day","Twice a week","Once a week","As needed"],time:["Morning","Midday","Evening","Bedtime","With breakfast","With dinner","With food"]};
+const domSrc=it=>{const c={};FIELDS.forEach(([k])=>{if(String(it.f[k]||"").trim()){const v=it.p[k]||"Not available";c[v]=(c[v]||0)+1}});
+const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:"Not available"};
+const PROV=["Entered manually","Extracted from a label","Found in a public product database","Verified local product reference","Unverified","Not available"],STATS=["Needs verification","Partially verified","User verified"];
+const TABS=[["dash","Dashboard"],["inv","My Inventory"],["scan","Scan Product"],["lib","Ingredient Library"],["rep","Reports & Exports"],["priv","Privacy Information"]];
+const REF=[{code:"000000000017",cat:"supp",f:{name:"Demo Vitamin D3 1000 IU",brand:"Demo Brand",amount:"1 softgel",ingredients:"Vitamin D3 25 mcg"}},{code:"000000000024",cat:"supp",f:{name:"Demo Magnesium Citrate",brand:"Demo Brand",amount:"2 capsules",ingredients:"Magnesium 200 mg"}}];
+const ND="Not recorded in starter data",ODS="NIH Office of Dietary Supplements",NC="NIH NCCIH";
+const CATS=["Vitamins","Minerals","Herbs and botanicals","Common dietary supplements","Other commonly encountered ingredients","Medication ingredients"];
+const LIB=[
+{n:"Vitamin D",c:CATS[0],k:["vitamin d","cholecalciferol","ergocalciferol"],alt:"Cholecalciferol (D3), ergocalciferol (D2)",o:"A fat-soluble vitamin that the skin also makes with sun exposure.",org:ODS,u:"https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"},
+{n:"Vitamin C",c:CATS[0],k:["vitamin c","ascorbic"],alt:"Ascorbic acid",o:"A water-soluble vitamin found in many fruits and vegetables and in supplements.",org:ODS,u:"https://ods.od.nih.gov/factsheets/VitaminC-Consumer/"},
+{n:"Calcium",c:CATS[1],k:["calcium"],alt:"Calcium carbonate, calcium citrate",o:"A mineral found in foods and supplements.",org:ODS,u:"https://ods.od.nih.gov/factsheets/Calcium-Consumer/"},
+{n:"Magnesium",c:CATS[1],k:["magnesium"],alt:"Magnesium citrate, oxide, glycinate",o:"A mineral found in foods and supplements.",org:ODS,u:"https://ods.od.nih.gov/factsheets/Magnesium-Consumer/"},
+{n:"Ginkgo",c:CATS[2],k:["ginkgo"],alt:"Ginkgo biloba, maidenhair tree",o:"A botanical product made from the leaves or seeds of the ginkgo tree.",org:NC,u:"https://www.nccih.nih.gov/health/ginkgo"},
+{n:"St. John’s wort",c:CATS[2],k:["john","hypericum"],alt:"Hypericum perforatum",o:"A flowering plant used in botanical products.",org:NC,u:"https://www.nccih.nih.gov/health/st-johns-wort"},
+{n:"Turmeric",c:CATS[2],k:["turmeric","curcumin","curcuma"],alt:"Curcuma longa, curcumin",o:"A plant in the ginger family; curcumin is one of its components.",org:NC,u:"https://www.nccih.nih.gov/health/turmeric"},
+{n:"Echinacea",c:CATS[2],k:["echinacea"],alt:"Purple coneflower",o:"A group of flowering plants used in botanical products.",org:NC,u:"https://www.nccih.nih.gov/health/echinacea"},
+{n:"Omega-3 fatty acids",c:CATS[3],k:["omega","fish oil","epa","dha"],alt:"Fish oil, EPA, DHA",o:"Fats found in some fish, plants and supplements.",org:ODS,u:"https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/"}];
+const CUR={
+"Vitamin D":{o:"A fat-soluble nutrient found in few foods, made by the skin with sun exposure, and sold as supplements in two forms: D2 (ergocalciferol) and D3 (cholecalciferol).",d:"Not shown on the retrieved page. ODS reported updating its health professional version on July 1, 2025.",
+ev:["Together with calcium, it helps maintain bones and protect against osteoporosis. Deficiency causes rickets in children and osteomalacia in adults.","Clinical trials suggest supplements do not prevent or ease depression, do not stop most people with prediabetes from developing diabetes, do not help weight loss, and do not reduce the risk of developing heart disease. Cancer results are mixed.","The consumer page does not describe traditional uses.","The source says scientists have not studied whether supplements can prevent multiple sclerosis, and that more research is needed on its role in cancer prevention."],
+ca:"Too much can be harmful. Very high blood levels can cause nausea, vomiting, muscle weakness and confusion, and extreme levels can cause kidney failure or irregular heartbeat. The source says this almost always comes from supplements. Upper limits count all sources."},
+"Vitamin C":{o:"A water-soluble nutrient, also called ascorbic acid, found in fruits and vegetables and sold alone or in multivitamins.",d:"Not shown on the retrieved page. MedlinePlus cites ODS health professional version as updated July 2, 2025.",
+ev:["It is needed to make collagen, which helps wounds heal. It also helps the body absorb iron from plant foods and supports the immune system. Deficiency is rare in the United States and Canada.","For most people, supplements do not reduce the risk of getting the common cold. Supplements do not seem to protect against cancer. Some studies link more vitamin C from food with lower cataract risk, and with other nutrients it might slow progression of age-related macular degeneration.","The consumer page does not describe traditional uses.","The source says it is unclear whether vitamin C from food or supplements protects against cardiovascular disease, and more research is needed on high-dose intravenous vitamin C for cancer."],
+ca:"Too much can cause diarrhea, nausea and stomach cramps. The source raises a concern for people with hemochromatosis. It says vitamin C supplements and other antioxidants might interact with chemotherapy and radiation, and advises people being treated for cancer to talk with their oncology team."},
+"Calcium":{o:"The most abundant mineral in the body, found in foods, some medicines such as antacids, and supplements. The two main supplement forms are calcium carbonate and calcium citrate.",d:"Consumer sheet change history lists Sept 14, 2023 as the latest change seen. MedlinePlus cites the health professional version as updated July 11, 2025.",
+ev:["More than 99% of the body’s calcium is stored in bones and teeth. Vitamin D helps the body absorb calcium, and calcium carbonate is absorbed best when taken with food.","The source reviews research on weight management, metabolic syndrome, heart disease and cancer. See the page for current findings.","The consumer page does not describe traditional uses.","Not summarized from the retrieved source text; see the source page."],
+ca:"The source says calcium supplements can interact or interfere with certain medicines, and some medicines can lower calcium levels in the body. It lists examples on the page."},
+"Ginkgo":{o:"Ginkgo biloba, also called maidenhair tree, is one of the oldest living tree species. Supplements most commonly use leaf extract.",d:"Not shown on the retrieved page.",
+ev:["NCCIH says there is no conclusive evidence that ginkgo helps any health condition.","Ginkgo has not been shown to prevent or slow dementia. Extract may modestly help dementia symptoms at relatively high doses, but the evidence is inconsistent.","Long used in traditional Chinese medicine, for example for cough and diarrhea.","It is unclear whether ginkgo helps symptoms of milder cognitive impairment."],
+ca:"NCCIH says fresh seeds are toxic and serious side effects have occurred with roasted seeds. Leaf extract is generally well tolerated, with dizziness, stomach upset and headache most common. It may raise bleeding risk in people taking anticoagulants such as warfarin and may interact with other drugs. The MSK About Herbs page lists additional medicine cautions, including seizure-related ones."}};
+LIB.push(
+{n:"Zinc",c:CATS[1],k:["zinc"],alt:"Zinc gluconate, zinc citrate, zinc picolinate",o:"x",org:ODS,u:"https://ods.od.nih.gov/factsheets/Zinc-Consumer/"},
+{n:"Vitamin B12",c:CATS[0],k:["vitamin b12","b12","b-12","cobalamin"],alt:"Cobalamin, cyanocobalamin, methylcobalamin",o:"x",org:ODS,u:"https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"},
+{n:"Melatonin",c:CATS[3],k:["melatonin"],alt:"N-acetyl-5-methoxytryptamine",o:"x",org:NC,u:"https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"});
+LIB.find(e=>e.n==="Omega-3 fatty acids").k=["omega","fish oil","krill oil","cod liver","eicosapentaenoic","docosahexaenoic","epa","dha"];
+Object.assign(CUR,{
+"Magnesium":{r:"Dec 16, 2026",o:"A mineral the body needs for muscle and nerve function, blood sugar and blood pressure control, and making protein, bone and DNA. Food is the main source. It is also in supplements and in some laxatives and heartburn products.",d:"Page shows: Last updated March 22, 2021.",
+},
+"Omega-3 fatty acids":{r:"Dec 15, 2026",o:"Fats found in fatty fish and seafood (EPA and DHA) and in some plant oils, nuts and seeds (ALA). Supplements include fish oil, krill oil, cod liver oil and algal oil. The body converts only a small amount of ALA into EPA and DHA.",d:"Page shows: Updated July 18, 2022.",
+},
+"Turmeric":{r:"Oct 27, 2026",o:"A plant in the ginger family grown mainly in Southeast Asia and India. Its underground stem (rhizome) is used in cooking and cosmetics. Curcumin is a major component and gives turmeric its yellow color. Its health effects are usually attributed to curcuminoids.",d:"Page shows: Last updated April 2025.",
+},
+"Zinc":{r:"Oct 19, 2026",o:"A mineral the body needs for immune function, making DNA and proteins, wound healing and the sense of taste. Oysters are very high in zinc, and meat, fish, poultry and fortified cereals are also good sources. Adults need 11 mg (males) or 8 mg (females) a day.",d:"Page shows: Updated October 4, 2022.",
+},
+"Vitamin B12":{r:"Dec 20, 2026",o:"A nutrient that helps keep blood and nerve cells healthy and helps make DNA. It occurs naturally only in animal foods such as clams, beef liver, fish, meat, eggs and dairy, and is added to some foods. Adults need 2.4 mcg a day. Supplements most often contain cyanocobalamin.",d:"Page shows: Updated December 15, 2023.",
+},
+"Melatonin":{r:"Oct 25, 2026",o:"A hormone the brain makes in response to darkness that helps regulate the 24-hour body clock and sleep. The supplement is usually made synthetically and is regulated as a dietary supplement in the U.S., which is less strict than the rules for drugs.",d:"Page shows: Last updated May 2024.",
+}
+});
+Object.values(CUR).forEach(x=>{delete x.ev;delete x.ca});
+const MSKX={"Vitamin D":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/vitamin-d","Vitamin C":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/vitamin-c","Calcium":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/calcium","Magnesium":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/magnesium","Ginkgo":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/ginkgo","Turmeric":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/turmeric","Omega-3 fatty acids":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/omega-3","Zinc":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/zinc","Vitamin B12":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/vitamin-b12","Melatonin":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/melatonin"};
+const E=[
+{n:"Vitamin E",c:0,k:["vitamin e","tocopherol","tocotrienol"],alt:"Alpha-tocopherol, d-alpha-tocopherol, dl-alpha-tocopherol, mixed tocopherols, tocotrienols",o:"A fat-soluble nutrient that works as an antioxidant in the body. It is found in vegetable oils, nuts, seeds and some green vegetables, and is added to some foods. Labels list natural forms as d-alpha-tocopherol and synthetic forms as dl-alpha-tocopherol.",org:"ODS",u:"https://ods.od.nih.gov/factsheets/VitaminE-Consumer/",d:"Page shows: Updated March 22, 2021.",r:"Dec 22, 2026",msk:"vitamin-e"},
+{n:"Folate (folic acid)",c:0,k:["folate","folic acid","methylfolate","5-mthf","folinic"],alt:"Folic acid, methylfolate (5-MTHF), vitamin B9",o:"A B vitamin the body uses to make DNA and for cells to divide. Folate occurs naturally in foods such as leafy greens, beans and citrus. Folic acid is the form added to fortified foods and used in most supplements.",org:"ODS",u:"https://ods.od.nih.gov/factsheets/Folate-Consumer/",d:"Page shows: Updated November 1, 2022.",r:"Dec 14, 2026",msk:"folate"},
+{n:"Iron",c:1,k:["iron","ferrous","ferric"],alt:"Ferrous sulfate, ferrous gluconate, ferrous fumarate, ferric citrate",o:"A mineral the body needs to make hemoglobin, which carries oxygen in red blood cells, and myoglobin in muscles. Food sources include meat, seafood, beans, lentils and fortified cereals. It is sold alone and in multivitamin and mineral products.",org:"ODS",u:"https://ods.od.nih.gov/factsheets/Iron-Consumer/",d:"Page shows no date.",r:"Dec 22, 2026",msk:null},
+{n:"Selenium",c:1,k:["selen"],alt:"Selenomethionine, selenium-enriched yeast, sodium selenite, sodium selenate",o:"A mineral the body needs for thyroid hormone production, DNA synthesis and protecting cells. It is found in seafood, meat, eggs, dairy, grains and nuts. Supplements contain forms such as selenomethionine, selenium-enriched yeast or sodium selenite.",org:"ODS",u:"https://ods.od.nih.gov/factsheets/Selenium-Consumer/",d:"Page shows: Updated June 18, 2025.",r:"Dec 15, 2026",msk:"selenium"},
+{n:"Coenzyme Q10",c:3,k:["coenzyme q10","coq10","co q10","ubiquinone","ubiquinol","ubidecarenone"],alt:"CoQ10, ubiquinone, ubiquinol, ubidecarenone",o:"A compound the body makes naturally. Cells use it to produce energy and as an antioxidant, and it is found in most tissues, with the most in the heart, liver, kidneys and pancreas. It is also sold as a dietary supplement.",org:"NCI",u:"https://www.cancer.gov/about-cancer/treatment/cam/patient/coenzyme-q10-pdq",d:"Page shows: Updated May 28, 2024.",r:"Dec 21, 2026",msk:"coenzyme-q10"},
+{n:"Probiotics",c:3,k:["probiotic","lactobacillus","bifidobacterium","acidophilus","saccharomyces","boulardii"],alt:"Lactobacillus, Bifidobacterium, Saccharomyces boulardii",o:"Live microorganisms that are intended to have health benefits when eaten or applied to the body. They are found in yogurt and other fermented foods and in supplements. The most common are Lactobacillus and Bifidobacterium bacteria, and the yeast Saccharomyces boulardii.",org:"NCCIH",u:"https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety",d:"Page shows: Last updated August 2019.",r:"Oct 27, 2026",msk:"probiotics-01"},
+{n:"Ginger",c:2,k:["ginger","zingiber","gingerol"],alt:"Zingiber officinale, ginger root",o:"A plant native to warm parts of Asia, now also grown in other regions. The underground stem (rhizome) is used in food and as a dietary supplement, and ginger is also used in some skin-applied products.",org:"NCCIH",u:"https://www.nccih.nih.gov/health/ginger",d:"Page shows: Last updated February 2025.",r:"Oct 27, 2026",msk:"ginger"},
+{n:"Green tea",c:2,k:["green tea","camellia sinensis","egcg","epigallocatechin"],alt:"Camellia sinensis, green tea extract, catechins, EGCG",o:"A tea made from Camellia sinensis leaves that are steamed or pan fried and dried without fermenting. It is drunk as a beverage and sold as extract capsules and tablets, sometimes combined with other ingredients in weight-loss products.",org:"NCCIH",u:"https://www.nccih.nih.gov/health/green-tea",d:"Page shows: Last updated February 2025.",r:"Oct 27, 2026",msk:"green-tea"},
+{n:"Milk thistle",c:2,k:["milk thistle","silymarin","silybum","silibinin","silybin"],alt:"Silybum marianum, silymarin, silibinin",o:"A tall plant native to Europe. Its main component, silymarin, is a mixture of compounds taken from the plant. It is sold mainly as a dietary supplement.",org:"NCCIH",u:"https://www.nccih.nih.gov/health/milk-thistle",d:"Page shows: Last updated February 2025.",r:"Oct 26, 2026",msk:"milk-thistle"},
+{n:"Ashwagandha",c:2,k:["ashwagandha","withania","withanolide"],alt:"Withania somnifera, Indian ginseng, winter cherry",o:"An evergreen shrub found in parts of India, Africa and the Middle East, used for a long time in Ayurvedic medicine. It contains compounds called withanolides. Supplements typically use the root, the leaf, or an extract of both.",org:"NCCIH",u:"https://www.nccih.nih.gov/health/ashwagandha",d:"Page shows: Last updated March 2023.",r:"Oct 27, 2026",msk:"ashwagandha"}
+];
+LIB.push(...E.map(e=>({n:e.n,c:CATS[e.c],k:e.k,alt:e.alt,o:"x",org:e.org==="ODS"?ODS:e.org==="NCCIH"?NC:e.org,u:e.u})));
+Object.assign(CUR,Object.fromEntries(E.map(e=>[e.n,{r:e.r,o:e.o,d:e.d}])));
+Object.assign(MSKX,Object.fromEntries(E.filter(e=>e.msk).map(e=>[e.n,"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/"+e.msk])));
+
+{
+const MP="NIH MedlinePlus",NCI="NCI";
+const E=[
+{n:"Glutamine",c:3,k:["glutamine"],alt:"L-glutamine",o:"An amino acid. NIH’s MedlinePlus page describes L-glutamine as a powder that is mixed with a liquid or soft food. Glutamine is also sold as a dietary supplement in powder and capsule form.",org:MP,u:"https://medlineplus.gov/druginfo/meds/a617035.html",d:"Page shows: Last revised 09/15/2017.",r:"Dec 21, 2026",msk:"glutamine"},
+{n:"Astragalus",c:2,k:["astragalus","huang qi"],alt:"Astragalus membranaceus, Huang qi, milkvetch root",o:"A flowering plant whose root is used in traditional Chinese medicine, often combined with other herbs. It is also sold as a dietary supplement, and some products are applied to the skin.",org:NC,u:"https://www.nccih.nih.gov/health/astragalus",d:"Page shows: Last updated May 2025.",r:"Oct 27, 2026",msk:"astragalus"},
+{n:"American ginseng",c:2,k:["american ginseng","panax quinquefolius"],alt:"Panax quinquefolius, ginseng root",o:"A herb native mainly to North America whose root is sold as a supplement. NIH’s MedlinePlus page also mentions standardized extracts such as CVT-E002.",org:MP,u:"https://medlineplus.gov/druginfo/natural/967.html",d:"Page shows: Last reviewed 12/03/2026.",r:"Dec 22, 2026",msk:"ginseng-american"},
+{n:"Asian ginseng",c:2,k:["asian ginseng","panax ginseng","korean ginseng","red ginseng","ginsenoside"],alt:"Panax ginseng, Korean ginseng, red ginseng, white ginseng",o:"A plant native to Korea, northeastern China and far-eastern Siberia whose root is the part most often used. It is sold as red ginseng and white ginseng, which are two preparations of the same plant, and contains compounds called ginsenosides.",org:NC,u:"https://www.nccih.nih.gov/health/asian-ginseng",d:"Page shows: Last updated February 2025.",r:"Oct 26, 2026",msk:"ginseng-asian"},
+{n:"Echinacea",c:2,k:["echinacea"],alt:"Purple coneflower, Echinacea purpurea",o:"A perennial plant in the sunflower family, native to areas east of the Rocky Mountains in the United States. It is sold mainly as dietary supplements, including solid and liquid extracts, and some products are applied to the skin.",org:NC,u:"https://www.nccih.nih.gov/health/echinacea",d:"Page shows: Last updated November 2024.",r:"Oct 26, 2026",msk:"echinacea"},
+{n:"St. John’s wort",c:2,k:["st. john","st john","hypericum"],alt:"Hypericum perforatum, hypericum, Klamath weed",o:"A yellow-flowered plant also called hypericum, Klamath weed or goatweed. NCCIH describes oral products, often sold as dietary supplements, as well as extracts and skin-applied preparations.",org:NC,u:"https://www.nccih.nih.gov/health/st-johns-wort",d:"Page shows: Last updated May 2025.",r:"Oct 27, 2026",msk:"st-john-wort"},
+{n:"Black cohosh",c:2,k:["black cohosh","actaea","cimicifuga"],alt:"Actaea racemosa, Cimicifuga racemosa",o:"A North American plant in the buttercup family. Its root or rhizome (underground stem) is used in herbal preparations, often sold as dietary supplements, including extracts.",org:NC,u:"https://www.nccih.nih.gov/health/black-cohosh",d:"Page shows: Last updated November 2024.",r:"Oct 26, 2026",msk:"black-cohosh"},
+{n:"Garlic",c:2,k:["garlic","allium sativum"],alt:"Allium sativum, aged garlic extract",o:"The plant Allium sativum. Garlic supplements are products marketed as dietary supplements, typically taken by mouth, and garlic is also applied to the skin in some uses.",org:NC,u:"https://www.nccih.nih.gov/health/garlic",d:"Page shows: Last updated February 2025.",r:"Oct 27, 2026",msk:null},
+{n:"Licorice root",c:2,k:["licorice","liquorice","glycyrrhiz"],alt:"Glycyrrhiza, glycyrrhizin, DGL (deglycyrrhizinated licorice)",o:"Comes from Glycyrrhiza species, perennial herbs grown across Europe, Asia and the Middle East. It contains glycyrrhizin (glycyrrhizic acid). Products are sold both with it and without it, the latter called deglycyrrhizinated licorice (DGL).",org:NC,u:"https://www.nccih.nih.gov/health/licorice-root",d:"Page shows: Last updated April 2025.",r:"Oct 27, 2026",msk:"licorice"},
+{n:"Chamomile",c:2,k:["chamomile","matricaria"],alt:"German chamomile, Roman chamomile, Matricaria recutita",o:"An herb with two types, German and Roman. NCCIH’s page focuses on German chamomile. It is sold as teas, oral dietary supplements, skin products and mouthwashes.",org:NC,u:"https://www.nccih.nih.gov/health/chamomile",d:"Page shows: Last updated November 2024.",r:"Oct 27, 2026",msk:null},
+{n:"Cranberry",c:2,k:["cranberry","vaccinium macrocarpon","proanthocyanidin"],alt:"Vaccinium macrocarpon, cranberry extract",o:"An evergreen shrub that grows in wet habitats in the northeastern and north central parts of North America. It is sold as juice drinks, tablets and capsules, and other dietary supplements.",org:NC,u:"https://www.nccih.nih.gov/health/cranberry",d:"Page shows: Last updated November 2024.",r:"Oct 27, 2026",msk:"cranberry"},
+{n:"Reishi mushroom",c:2,k:["reishi","ganoderma","lingzhi"],alt:"Ganoderma lucidum, lingzhi",o:"A medicinal mushroom, Ganoderma lucidum, used mostly in Asia. The National Cancer Institute lists it among medicinal mushrooms usually taken as extracts, capsules, teas or powders.",org:NCI,u:"https://www.cancer.gov/about-cancer/treatment/cam/patient/mushrooms-pdq",d:"Page shows: Updated July 11, 2024.",r:"Dec 22, 2026",msk:"reishi-mushroom"},
+{n:"Turkey tail mushroom",c:2,k:["turkey tail","coriolus","trametes","yun zhi"],alt:"Trametes versicolor, Coriolus versicolor",o:"A medicinal mushroom, Trametes (Coriolus) versicolor, used mostly in Asia. The National Cancer Institute lists it among medicinal mushrooms usually taken as extracts, capsules, teas or powders.",org:NCI,u:"https://www.cancer.gov/about-cancer/treatment/cam/patient/mushrooms-pdq",d:"Page shows: Updated July 11, 2024.",r:"Dec 22, 2026",msk:"coriolus-versicolor"},
+{n:"Maitake mushroom",c:2,k:["maitake","grifola"],alt:"Grifola frondosa, hen of the woods",o:"A medicinal mushroom, Grifola frondosa, used mostly in Asia. The National Cancer Institute lists it among medicinal mushrooms usually taken as extracts, capsules, teas or powders.",org:NCI,u:"https://www.cancer.gov/about-cancer/treatment/cam/patient/mushrooms-pdq",d:"Page shows: Updated July 11, 2024.",r:"Dec 22, 2026",msk:"maitake"},
+{n:"Boswellia",c:2,k:["boswellia","frankincense"],alt:"Boswellia serrata, Indian frankincense",o:"An herbal extract made from the gum resin or bark of Boswellia serrata, a tree native to parts of Northern Africa, India and the Middle East. The resin of Boswellia species is the source of frankincense.",org:NC,u:"https://www.nccih.nih.gov/health/boswellia",d:"Page shows: Last updated April 2025.",r:"Dec 22, 2026",msk:"boswellia"},
+{n:"Saw palmetto",c:2,k:["saw palmetto","serenoa"],alt:"Serenoa repens",o:"A small palm-like tree, 6 to 10 feet tall, native to the West Indies and the southeast coast of North America. Its berries are the part used, mainly sold as a dietary supplement.",org:NC,u:"https://www.nccih.nih.gov/health/saw-palmetto",d:"Page shows: Last updated April 2025.",r:"Oct 26, 2026",msk:"saw-palmetto"},
+{n:"Flaxseed",c:3,k:["flax","linseed","linum"],alt:"Flax, linseed, flaxseed oil, flaxseed lignans",o:"Seed of the plant Linum usitatissimum, with flaxseed oil made from it. NCCIH describes supplement forms including flaxseed oil, flaxseed lignan extract and flaxseed mucilage powder.",org:NC,u:"https://www.nccih.nih.gov/health/flaxseed-and-flaxseed-oil",d:"Page shows: Last updated February 2025.",r:"Oct 24, 2026",msk:"flaxseed"},
+{n:"Quercetin",c:3,k:["quercetin"],alt:"Flavonoid, quercetin dihydrate",o:"A plant pigment (flavonoid) found in many plants and foods, such as red wine, onions, green tea, apples and berries. It is also sold as a supplement.",org:MP,u:"https://medlineplus.gov/druginfo/natural/294.html",d:"Page shows: Last reviewed 12/03/2026.",r:"Dec 22, 2026",msk:"quercetin"},
+{n:"Resveratrol",c:3,k:["resveratrol"],alt:"Trans-resveratrol",o:"A chemical found mostly in red grapes and products made from them, such as wine and juice. It is also sold as a supplement taken by mouth, applied to the skin or sprayed into the nose.",org:MP,u:"https://medlineplus.gov/druginfo/natural/307.html",d:"Page shows: Last reviewed 12/03/2026.",r:"Dec 21, 2026",msk:"resveratrol"}
+];
+const names=new Set(E.map(e=>e.n));
+for(let i=LIB.length-1;i>=0;i--)if(names.has(LIB[i].n))LIB.splice(i,1);
+LIB.push(...E.map(e=>({n:e.n,c:CATS[e.c],k:e.k,alt:e.alt,o:"x",org:e.org,u:e.u})));
+Object.assign(CUR,Object.fromEntries(E.map(e=>[e.n,{r:e.r,o:e.o,d:e.d}])));
+Object.assign(MSKX,Object.fromEntries(E.filter(e=>e.msk).map(e=>[e.n,"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/"+e.msk])));
+}
+LIB.splice(0,LIB.length,...LIB.filter(e=>CUR[e.n]).map(e=>({...e,...CUR[e.n]})));
+const MSK="https://www.mskcc.org/cancer-care/diagnosis-treatment/symptom-management/integrative-medicine/herbs";
+const LINKS=[["MSK Cancer Center – About Herbs","https://www.mskcc.org/cancer-care/diagnosis-treatment/symptom-management/integrative-medicine/herbs"],["NIH Office of Dietary Supplements","https://ods.od.nih.gov/"],["NIH NCCIH","https://www.nccih.nih.gov/"],["FDA DailyMed","https://dailymed.nlm.nih.gov/dailymed/"]];
+let S,stream=null,timer=null,camBusy=false;
+const fresh=()=>({items:[],tab:"dash",q:"",cat:"all",asc:true,arch:false,edit:null,scan:{code:"",dn:"",res:null,img:null,msg:"",cam:false,look:null,busy:false,on:true,nf:false,sn:"",cands:null,cbusy:false,cmsg:"",lcam:null,lmsg:"",lerr:false,fields:null,front:null,ocrRole:"",ocrBusy:false,txt:"",lay:null,x:"",err:false},rep:"summary",guide:true,noticed:false,clr:false,lq:"",msg:"",del:null});
+S=fresh();
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()));
+const blank=cat=>({id:uid(),cat,f:{},p:{},status:"Needs verification",reviewed:"",archived:false,isNew:true});
+const kh=(k,t)=>k.length<=3?new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(t):t.includes(k);
+const libFor=t=>{t=String(t).toLowerCase();return LIB.find(e=>e.k.some(k=>kh(k,t)))};
+const lines=s=>(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const dups=it=>S.items.filter(o=>o.id!==it.id&&((norm(o.f.name).length>3&&norm(it.f.name).length>3&&(norm(o.f.name).includes(norm(it.f.name))||norm(it.f.name).includes(norm(o.f.name))))||(o.f.code&&o.f.code===it.f.code)));
+const miss=it=>[...(it.cat==="rx"?[]:[["brand","brand"],["manufacturer","maker"]]),["amount","strength/serving size"],["dose","dosage/serving amount"],["directions","directions"],["ingredients","ingredients"]].filter(x=>!(it.f[x[0]]||"").trim()).map(x=>x[1]);
+const say=m=>{S.msg=m;const l=$("#live");if(l)l.textContent=m};
+function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;S.scan.cam=false;S.scan.lcam=null}
+function reset(){stopCam();if(S.scan.img)URL.revokeObjectURL(S.scan.img);S=fresh();render()}
+const banner=()=>S.noticed?`<p class="warn" role="note"><strong>${NOTICE}</strong></p>`:"";
+function go(t){S.tab=t;S.edit=null;render();$("#main").focus()}
+function render(){
+$("#nav").innerHTML=TABS.map(t=>`<button data-a="go" data-t="${t[0]}" ${S.tab===t[0]?'aria-current="page"':""}>${t[1]}</button>`).join("");
+const na=$("#nav button[aria-current='page']");if(na&&na.offsetLeft>0)$("#nav").scrollLeft=Math.max(0,na.offsetLeft-8);
+let h=S.clr?`<div class="card bad" role="alertdialog" aria-labelledby="ch"><h2 id="ch">Clear everything?</h2><p>This removes ${S.items.length} item(s), scans, photos, notes and report previews from this page. It can’t be undone. Browser memory clearing is best-effort and can’t guarantee every temporary copy is erased.</p><div class="row"><button class="d" data-a="clear">Yes, clear everything</button><button data-a="keep">Keep my inventory</button></div></div>`:"";
+h+=S.edit?editor():({dash,inv,scan,lib,rep,priv}[S.tab])();
+$("#main").innerHTML=h;$("#live").textContent=S.msg}
+function dash(){const a=S.items,rx=a.filter(i=>i.cat==="rx").length,ar=a.filter(i=>i.archived).length,rec=a.slice(-3).reverse();
+return `${banner()}<h2>Welcome</h2>
+<div class="row"><button class="p big" data-a="go" data-t="scan">Scan Barcode / Label</button><button class="p big" data-a="add" data-c="rx">Add Prescription</button><button class="p big" data-a="add" data-c="supp">Add Supplement</button><button class="p big" data-a="go" data-t="rep">Generate Report</button></div>
+<div class="card grid"><div><div class="stat">${rx}</div>Prescriptions</div><div><div class="stat">${a.length-rx}</div>Supplements</div><div><div class="stat">${a.length-ar}</div>Active</div><div><div class="stat">${ar}</div>Archived</div></div>
+<div class="card"><h3>Search your inventory</h3><label for="dq">Search by name, brand or ingredient</label><div class="row"><input id="dq" style="flex:1 1 240px"><button data-a="dsearch">Search</button></div></div>
+<div class="card"><h3>Recent additions</h3>${rec.length?rec.map(i=>`<p>${esc(i.f.name||"Unnamed item")} <span class="tag">${i.cat==="rx"?"Prescription":"Supplement"}</span></p>`).join(""):`<p>Nothing here yet. Add an item to begin, or <button data-a="sample">Load Sample Data</button> (fictional demonstration items).</p>`}</div>
+<p class="ok"><strong>Privacy reminder:</strong> everything you enter stays in this page’s temporary memory and disappears when you refresh or close it.</p>
+${S.guide?`<div class="card"><h3>Quick guide</h3><ol><li>Scan or type a barcode, or add an item by hand.</li><li>Photograph a label and read it beside the form.</li><li>Check every field, then choose a verification status.</li><li>Use filters and search to organize your inventory.</li><li>Open the Ingredient Library for reputable sources.</li><li>Build an appointment report under Reports &amp; Exports.</li><li><strong>Your inventory is temporary</strong> and disappears when the page is refreshed or closed.</li></ol><button data-a="noguide">Dismiss guide</button></div>`:""}`}
+function listHtml(){const q=S.q.toLowerCase();let L=S.items.filter(i=>(S.arch||!i.archived)&&(S.cat==="all"||i.cat===S.cat)&&(!q||JSON.stringify([i.f.name,i.f.brand,i.f.ingredients,i.f.other]).toLowerCase().includes(q)));
+L.sort((a,b)=>(a.f.name||"").localeCompare(b.f.name||"")*(S.asc?1:-1));
+if(!L.length)return `<p class="card">No items to show. ${S.items.length?"Try clearing the search or filters.":"Add an item or scan a barcode to begin."}</p>`;
+return [["rx","Prescription Medications"],["supp","Dietary Supplements"]].map(([c,t])=>{const x=L.filter(i=>i.cat===c);return `<h2>${t} (${x.length})</h2>${x.map(card).join("")||"<p class=mut>None.</p>"}`}).join("")}
+const ingKey=nm=>{const e=libFor(nm);return e?"lib:"+e.n:"n:"+norm(String(nm).replace(/\(.*?\)/g,""))};
+function ingRows(s){const cl=x=>x.replace(/^[\s:;,\-–]+|[\s:;,\-–(]+$/g,"");
+return lines(s).map(l=>{const m=l.match(/(\d+(?:[.,]\d+)?)\s*(?:mg|mcg|µg|ug|g|kg|iu|i\.u\.|ml|cfu|billion|million|%)/i);
+if(!m)return {nm:cl(l),amt:""};
+if(m.index===0){const rest=cl(l.slice(m[0].length));return rest?{nm:rest,amt:m[0]}:{nm:l,amt:""}}
+return {nm:cl(l.slice(0,m.index))||l,amt:l.slice(m.index).trim()}}).filter(r=>r.nm)}
+function splitTop(s){const out=[];let d=0,cur="";for(const ch of String(s||"")){if(ch==="("||ch==="[")d++;else if(ch===")"||ch==="]")d=Math.max(0,d-1);
+if((ch===","||ch===";"||ch==="\n")&&!d){out.push(cur);cur=""}else cur+=ch}out.push(cur);
+return out.map(x=>x.replace(/^[\s.]+|[\s.]+$/g,"")).filter(Boolean)}
+const ingAlso=(it,nm)=>{if(it.archived)return [];const k=ingKey(nm);if(k==="n:")return [];
+return S.items.filter(o=>o.id!==it.id&&!o.archived&&ingRows(o.f.ingredients).some(r=>ingKey(r.nm)===k)).map(o=>o.f.name||"another item")};
+function ingBlock(it){const f=it.f,act=ingRows(f.ingredients),oth=splitTop(f.other);
+if(!act.length&&!oth.length)return `<p class="mut">No ingredients recorded yet. <button data-a="edit" data-id="${it.id}">Add ingredients</button></p>`;
+let h="";
+if(act.length)h+=`<h4 style="margin:14px 0 4px">Active ingredients (${act.length})</h4><table class="ing"><thead><tr><th scope="col">Ingredient</th><th scope="col">Amount</th></tr></thead><tbody>${act.map(r=>{const e=libFor(r.nm),al=ingAlso(it,r.nm);
+return `<tr><td>${esc(r.nm)}${al.length?`<br><span class="tag">Also in ${al.map(esc).join(", ")}</span>`:""}${e?`<br><button data-a="libgo" data-q="${esc(e.k[0])}">About ${esc(e.n)}</button>`:""}</td><td>${r.amt?esc(r.amt):'<span class="mut">not listed</span>'}</td></tr>`}).join("")}</tbody></table>`;
+if(oth.length)h+=`<h4 style="margin:14px 0 4px">Other ingredients (${oth.length})</h4><p class="chips">${oth.map(x=>`<span class="tag">${esc(x)}</span>`).join(" ")}</p>`;
+return h}
+function ingOverview(){const M=new Map();
+for(const it of S.items){if(it.archived)continue;for(const r of ingRows(it.f.ingredients)){const k=ingKey(r.nm);if(k==="n:")continue;const e=libFor(r.nm);
+if(!M.has(k))M.set(k,{n:e?e.n:(r.nm.replace(/\s*\(.*?\)/g,"").trim()||r.nm),e,items:[]});
+M.get(k).items.push({name:it.f.name||"Unnamed item",amt:r.amt})}}
+const A=[...M.values()];if(!A.length)return "";
+A.sort((a,b)=>b.items.length-a.items.length||a.n.localeCompare(b.n));const multi=A.filter(x=>x.items.length>1).length;
+return `<details class="card" open><summary><strong>Ingredient overview</strong> · ${A.length} ingredient${A.length===1?"":"s"}${multi?`, ${multi} in more than one item`:""}</summary>
+<p class="mut">Every active ingredient across your current items. Amounts are shown as listed on each item and are not added together. Check each label.</p>
+<table class="ing"><thead><tr><th scope="col">Ingredient</th><th scope="col">Found in</th></tr></thead><tbody>${A.map(x=>`<tr><td>${esc(x.n)}${x.items.length>1?` <span class="tag warn">${x.items.length} items</span>`:""}${x.e?`<br><button data-a="libgo" data-q="${esc(x.e.k[0])}">About ${esc(x.e.n)}</button>`:""}</td><td>${x.items.map(i=>esc(i.name)+(i.amt?` <span class="mut">(${esc(i.amt)})</span>`:"")).join("<br>")}</td></tr>`).join("")}</tbody></table></details>`}
+function card(it){const f=it.f,d=dups(it),m=miss(it),s=it.archived?"Archived":it.status,sc=it.archived?"":s==="User verified"?"ok":"warn";
+return `<article class="card"><h3>${esc(f.name||"Unnamed item")} ${it.sample?'<span class="tag">Fictional sample</span>':""}</h3>
+<p><span class="tag ${sc}">${s}</span> Last reviewed: ${esc(it.reviewed||"not yet")}</p>
+${d.length?`<p class="warn">Possible duplicate of ${d.map(o=>esc(o.f.name||"another item")).join(", ")}. Please review manually; the app has not merged anything.</p>`:""}
+<dl>${FIELDS.filter(x=>f[x[0]]&&x[0]!=="ingredients"&&x[0]!=="other").map(x=>`<dt>${x[1].split(" (")[0].split(",")[0]}</dt><dd>${esc(f[x[0]])}</dd>`).join("")}</dl>
+${ingBlock(it)}
+${photoBlock(it)}
+${m.length?`<p class="warn">Missing or unconfirmed: ${m.join(", ")}.</p>`:""}
+<details><summary>Where each detail came from</summary><dl>${FIELDS.filter(x=>f[x[0]]).map(x=>`<dt>${x[1].split(" (")[0].split(",")[0]}</dt><dd>${it.p[x[0]]||"Unverified"}</dd>`).join("")}</dl></details>
+<div class="row" style="margin-top:10px"><button data-a="edit" data-id="${it.id}">Edit</button><button data-a="rev" data-id="${it.id}">Mark reviewed today</button><button data-a="arch" data-id="${it.id}">${it.archived?"Restore":"Archive"}</button><button class="d" data-a="del" data-id="${it.id}">${S.del===it.id?"Click again to remove":"Remove"}</button></div></article>`}
+function inv(){return `${banner()}<h2>My Inventory</h2><div class="card"><div class="row"><button class="p" data-a="add" data-c="rx">Add Prescription</button><button class="p" data-a="add" data-c="supp">Add Supplement</button><button data-a="sort">Sort ${S.asc?"A to Z":"Z to A"}</button></div>
+<label for="q">Search</label><input id="q" value="${esc(S.q)}"><label for="fc">Show</label><select id="fc"><option value="all">All items</option><option value="rx" ${S.cat==="rx"?"selected":""}>Prescription Medications</option><option value="supp" ${S.cat==="supp"?"selected":""}>Dietary Supplements</option></select>
+<label><input type="checkbox" id="fa" style="width:auto;min-height:0" ${S.arch?"checked":""}> Include archived items</label></div>${ingOverview()}<div id="list">${listHtml()}</div>`}
+const photoTitle=(it,k)=>k==="front"?(it.cat==="rx"?"Front of the package":"Front of the bottle"):(it.cat==="rx"?"Pharmacy or drug label":"Supplement Facts label");
+function packPhoto(src,w0,h0){const sc=Math.min(1,1600/Math.max(w0,h0)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w0*sc));cv.height=Math.max(1,Math.round(h0*sc));
+const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(src,0,0,cv.width,cv.height);return {d:cv.toDataURL("image/jpeg",.82),w:cv.width,h:cv.height}}
+function attachScanPhotos(it){const a=S.scan.imgData,b=S.scan.frontData;if(!a&&!b)return;it.img=it.img||{};if(a)it.img.facts=a;if(b)it.img.front=b;S.scan.imgData=S.scan.frontData=null}
+function photoSlot(it,k){const p=(it.img||{})[k],t=photoTitle(it,k),hint=k==="front"?"Shows the product name and brand.":"Shows the ingredients and amounts.";
+return `<div class="phs"><h4 style="margin:12px 0 4px">${t}</h4>${p?`<img class="pic" src="${p.d}" alt="${t}">`:`<p class="mut">${hint}</p>`}<div class="row"><label class="tag" style="padding:10px 16px">${p?"Replace photo":"Take or choose a photo"} <input type="file" accept="image/*" id="ph_${k}" class="vh"></label>${p?`<button type="button" data-a="phdel" data-k="${k}">Remove photo</button>`:""}</div></div>`}
+function photosHtml(it){return `<h3 style="margin:18px 0 2px">Photos of the label</h3><p class="mut">If the app can’t read the label, your doctor can. These photos stay on this page and are included in the PDF and the printed report.</p>${photoSlot(it,"front")}${photoSlot(it,"facts")}`}
+function photoBlock(it){const ks=["front","facts"].filter(k=>it.img&&it.img[k]);
+if(!ks.length)return it.cat==="rx"?"":`<p class="mut">No label photos yet. <button data-a="edit" data-id="${it.id}">Add photos</button></p>`;
+return `<details><summary>Label photos (${ks.length})</summary>${ks.map(k=>`<figure class="ph"><img src="${it.img[k].d}" alt="${esc(photoTitle(it,k))} for ${esc(it.f.name||"this item")}"><figcaption class="mut">${esc(photoTitle(it,k))}</figcaption></figure>`).join("")}</details>`}
+function reportPhotos(){return S.items.filter(i=>!i.archived&&i.img).flatMap(i=>["front","facts"].filter(k=>i.img[k]).map(k=>({cap:(i.f.name||"Unnamed item")+(i.f.brand?" ("+i.f.brand+")":"")+": "+photoTitle(i,k),d:i.img[k].d,w:i.img[k].w,h:i.img[k].h})))}
+function photoGallery(){const P=reportPhotos();if(!P.length)return "";return `<h3>Label photos</h3><p class="mut">Included when you print this page or download the PDF, so your doctor can read each label directly.</p>${P.map(p=>`<figure class="ph"><img src="${p.d}" alt="${esc(p.cap)}"><figcaption>${esc(p.cap)}</figcaption></figure>`).join("")}`}
+function editor(){const it=S.edit,f=it.f;
+const one=k=>{const x=FIELDS.find(y=>y[0]===k),l=x[1],t=x[2],chk=it.p[k]==="Extracted from a label"||it.p[k]==="Found in a public product database";
+const ctl=t==="a"?`<textarea id="f_${k}" name="f_${k}">${esc(f[k])}</textarea>`:`<input id="f_${k}" name="f_${k}" type="${t==="d"?"date":"text"}"${DL[k]?' list="dl_'+k+'"':""} value="${esc(f[k])}">`;
+return `<div><label for="f_${k}">${l} ${chk?'<span class="tag warn">Check this</span>':""}</label>${ctl}</div>`};
+const dsrc=domSrc(it),moreChk=MORE.filter(k=>it.p[k]==="Extracted from a label"||it.p[k]==="Found in a public product database").length;
+return `<section class="card"><h2>${it.isNew?"Add":"Edit"} ${it.cat==="rx"?"prescription medication":"dietary supplement"}</h2><p class="mut">Fill in what you know. The brand and maker help your doctor identify the exact product. Nothing is filled in for you.</p>
+<form id="ef">${MAIN.map(one).join("")}
+<details style="margin-top:6px"><summary>More details${moreChk?` <span class="tag warn">${moreChk} to check</span>`:""}</summary>${MORE.map(one).join("")}<label for="rv">Last reviewed</label><input id="rv" name="rv" type="date" value="${esc(it.reviewed)}">
+<label for="st">Status</label><select id="st" name="st">${STATS.map(s=>`<option ${it.status===s?"selected":""}>${s}</option>`).join("")}</select><p class="mut">“User verified” means you reviewed it. It does not establish medical accuracy.</p></details>
+<label for="src">Where did these details come from?</label><select id="src" name="src">${PROV.filter(p=>p!=="Not available").map(p=>`<option ${dsrc===p?"selected":""}>${p}</option>`).join("")}</select><p class="mut">One answer covers every detail you filled in.</p>
+<div id="photos">${photosHtml(it)}</div>
+<div class="row" style="margin-top:16px"><button class="p" type="submit">Save item</button><button type="button" data-a="cancel">Cancel</button></div></form>
+${Object.keys(DL).map(k=>`<datalist id="dl_${k}">${DL[k].map(o=>`<option value="${esc(o)}"></option>`).join("")}</datalist>`).join("")}</section>`}
+function lookCard(){const k=S.scan.look;if(!k||!k.fields)return "";
+return `<div class="found" style="margin-top:12px"><h4 style="margin:0 0 6px">Possible match from ${esc(k.source)}</h4><dl class="lk">${[['Name',k.fields.name],['Brand',k.fields.brand],['Maker',k.fields.manufacturer],['Strength or serving',k.fields.amount],['Active ingredients',k.fields.ingredients],['Other ingredients',k.fields.other],['Directions',k.fields.directions],['Notes',k.fields.notes]].filter(x=>x[1]).map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="mut">Check every field against your own pack. <a href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Open the record</a>. Public data can be missing, old or wrong.</p><div class="row"><button class="p" data-a="useLook" data-c="supp">Add as supplement</button><button class="p" data-a="useLook" data-c="rx">Add as prescription</button></div></div>`}
+const GUIDE={facts:[.06,.06,.88,.88],front:[.08,.25,.84,.5]};
+function guideHtml(){const r=S.scan.lcam;if(!r)return "";const [x,y,w,h]=GUIDE[r]||GUIDE.facts;
+return `<div class="gv"><video id="lvid" playsinline muted></video><div class="gf" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%"></div></div><p class="mut">${r==="front"?"Fit the product name inside the box.":"Fit the whole Supplement Facts box inside the frame. Hold steady, close and flat, with no glare."}</p><div class="row"><button class="p" data-a="lsnap">Capture</button><button data-a="stopcam">Cancel</button></div>`}
+function fieldPreview(){const f=S.scan.fields,fr=S.scan.front;if(!f&&!fr)return "";
+const g=Object.assign({},f||{});if(fr){if(fr.name)g.name=fr.name;if(fr.brand)g.brand=fr.brand}
+const rows=[["Name",g.name],["Brand",g.brand],["Serving size",g.amount],["Active ingredients",g.ingredients],["Other ingredients",g.other],["Directions",g.directions],["Maker",g.manufacturer]].filter(x=>x[1]);
+const ask=g.name?"":`<p class="warn">No product name was found. Photograph the front of the bottle, or type the name on the next screen.</p><div class="row"><button data-a="lcam" data-r="front">Scan the front for the name</button><label class="tag" style="padding:10px 16px">Use a front photo <input type="file" accept="image/*" id="limg2" class="vh"></label></div>`;
+if(!rows.length)return `<div id="lres"><p class="warn" role="alert">No fields could be picked out. Retake the photo closer and flatter, or type the details by hand.</p>${ask}</div>`;
+return `<div id="lres" class="found" style="margin-top:12px"><h4 style="margin:0 0 6px">What was found on the label</h4><dl class="lk">${rows.map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="mut">Check each part against your bottle. You can fix anything on the next screen.</p>${ask}<div class="row" style="margin-top:10px"><button class="p" data-a="useScan" data-c="supp">Add as supplement</button><button data-a="useScan" data-c="rx">Add as prescription</button></div></div>`}
+function scan(){const r=S.scan.res,nf=S.scan.nf&&!S.scan.look&&!S.scan.busy;return `${banner()}<h2>Add by scanning</h2>
+<div class="card"><h3>1. Barcode</h3><p>Point the camera at the barcode. Product details are filled in for you when a match is found.</p>
+<div class="row"><button class="p big" data-a="cam">Scan barcode with camera</button><label class="tag" style="padding:10px 16px">Use a photo of the barcode <input type="file" accept="image/*" id="bimg" class="vh"></label></div>
+${S.scan.cam?`<video id="vid" playsinline muted></video><div class="row"><button data-a="stopcam">Stop camera</button></div>`:""}
+<label for="bc">Or type the number under the bars</label><div class="row"><input id="bc" inputmode="numeric" style="flex:1 1 220px" value="${esc(S.scan.code)}"><button class="p" data-a="check" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Looking up…":"Look up"}</button></div>
+${S.scan.msg&&!(S.scan.look&&!S.scan.err)?`<p class="${S.scan.err?"warn":"ok"}" role="alert">${esc(S.scan.msg)}</p>`:""}
+${r&&!(r.valid&&(r.ck||r.digits.length<12))?`<p class="warn">Number read: <strong>${esc(r.digits)}</strong>. The length or check digit looks wrong, so double-check it.</p>`:""}
+${r&&r.m?`<p class="ok">Matched a fictional record in the local sample reference: <strong>${esc(r.m.f.name)}</strong>. Verify every detail against your actual product.</p><button class="p" data-a="usematch">Add as new item</button>`:""}
+${r&&!S.scan.on?`<div class="row" style="margin-top:10px"><button class="p" data-a="lookup">Look up product details online</button></div>`:""}
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:14px 0 0"><input type="checkbox" id="lk" style="width:22px;min-height:22px;height:22px;flex:none;margin-top:2px" ${S.scan.on?"checked":""}><span class="mut">Look products up online when a barcode is read. Only the barcode digits are sent, to NIH DSLD, the FDA and Open Food Facts. Untick to keep every request on this device.</span></label>
+</div>${lookCard()}
+${nf?`<div class="card found"><h3>Not found by barcode</h3><p>Many supplements are not listed by barcode. Search by name (step 2), which is the most reliable way, or scan the label (step 3).</p><div class="row"><button class="p big" data-a="focusname">Search by name</button><button data-a="lcam" data-r="facts">Scan the label</button></div></div>`:""}
+<div class="card"><h3>2. Search by name</h3><p>Type the brand and product name from the front of the bottle. Matches come from the NIH supplement label database, with ingredients and amounts filled in.</p><label for="sn">Brand and product name</label><div class="row"><input id="sn" autocomplete="off" style="flex:1 1 220px" placeholder="For example: Nature Made Vitamin D3" value="${esc(S.scan.sn)}"><button class="p" data-a="snlook" ${S.scan.cbusy?'disabled aria-busy="true"':""}>${S.scan.cbusy?"Searching…":"Search"}</button></div></div>
+${candCard()}
+<div class="card"><h3>3. Label (if the name search doesn’t find it)</h3><p>Take a close, flat photo of the <strong>Supplement Facts</strong> box, then the front for the name. The text is read on your device and sorted into name, amounts and ingredients. The photo stays on this page. What was read is then searched in the NIH database to find your exact product.</p>
+<div class="row"><button class="p" data-a="lcam" data-r="facts">Scan Supplement Facts with camera</button><label class="tag" style="padding:10px 16px">Use a photo <input type="file" accept="image/*" id="limg" class="vh"></label></div>
+${guideHtml()}
+${S.scan.ocrBusy?`<p class="ok" role="status" aria-busy="true">Reading the ${S.scan.ocrRole==="front"?"front of the bottle":"label"}… this can take up to 30 seconds.</p>`:""}
+${S.scan.lmsg&&!S.scan.ocrBusy?`<p class="${S.scan.lerr?"warn":"ok"}" role="alert">${esc(S.scan.lmsg)}</p>`:""}
+${S.scan.img?`<div><img class="pic" src="${S.scan.img}" alt="Your label photo"></div>`:""}
+${S.scan.ocrBusy?"":fieldPreview()}
+<details><summary>Show or edit the text that was read, or type it yourself</summary><label for="lt">Label text</label><textarea id="lt" style="min-height:150px">${esc(S.scan.txt||"")}</textarea><div class="row"><button data-a="parse" data-c="supp">Use this text</button></div></details></div>
+<details class="card"><summary><strong>Drug box with a shop barcode? Search by name</strong></summary><p>Many drug boxes print a shop barcode (UPC), not a drug code (NDC), so a barcode lookup can find nothing. Type the name from the front of the box.</p>
+<label for="dn">Drug name on the box</label><div class="row"><input id="dn" autocomplete="off" style="flex:1 1 220px" value="${esc(S.scan.dn)}"><button class="p" data-a="dnlook" ${S.scan.busy?'disabled aria-busy="true"':""}>${S.scan.busy?"Searching…":"Find the drug"}</button></div>
+<p class="mut">The typed name goes to the FDA open drug directory. Nothing else is sent. A name search finds likely products; it does not confirm your own box. Pharmacy barcodes may not identify a medication reliably, and an NDC does not verify your prescription or its directions.</p></details>
+<div class="row" style="margin-top:14px"><button data-a="manual">Skip scanning and enter details by hand</button></div>`}
+function libCard(e){return `<article class="card"><h3>${esc(e.n)}</h3><p class="mut">Also known as: ${esc(e.alt)}</p><p><strong>Overview:</strong> ${esc(e.o)}</p><p class="mut">Paraphrased from the source page${e.r?" (copy retrieved "+esc(e.r)+")":" on Dec 9, 2026"}. For uses, evidence and safety, read the sources below.</p>
+<p>Source: ${esc(e.org)} · Source date: ${esc(e.d||ND)}<br><a href="${e.u}" target="_blank" rel="noopener noreferrer">Open the ${esc(e.org)} page</a><br><a href="${MSKX[e.n]||MSK}" target="_blank" rel="noopener noreferrer">${MSKX[e.n]?"Memorial Sloan Kettering: "+esc(e.n):"Memorial Sloan Kettering: About Herbs"}</a></p></article>`}
+function libHtml(){const q=S.lq.toLowerCase().trim(),L=LIB.filter(e=>!q||e.k.some(k=>k.includes(q)||kh(k,q))||e.n.toLowerCase().includes(q));
+return (q&&!L.length?`<div class="card"><p class="warn">No local educational summary is available for this ingredient. You can browse these reputable sources yourself. Nothing from your inventory is sent when you open them:</p><p>${LINKS.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]}</a>`).join("<br>")}</p></div>`:"")+CATS.map(c=>{const x=L.filter(e=>e.c===c);return `<h3>${c}</h3>${x.map(libCard).join("")||'<p class="mut">No entries in the starter set yet.</p>'}`}).join("")}
+function lib(){const ing=[...new Set(S.items.flatMap(i=>lines(i.f.ingredients)))];
+return `${banner()}<h2>Ingredient Library</h2><p>${DISC} Entries describe general reference sources. They are not about your specific products and are separate from what you entered.</p>
+<div class="card"><h3>Reference websites</h3><p>${LINKS.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]}</a>`).join("<br>")}</p><p class="mut">Opening a link contacts that website, which can see ordinary connection details such as your IP address.</p></div>
+${ing.length?`<div class="card"><h3>Ingredients in your inventory</h3>${ing.map(g=>{const e=libFor(g);return `<p>${esc(g)}: ${e?`local summary available (<button data-a="libq" data-q="${esc(e.k[0])}">view ${esc(e.n)}</button>)`:"no local summary available"}</p>`}).join("")}</div>`:""}
+<label for="lq">Search the starter library</label><input id="lq" value="${esc(S.lq)}"><div id="libl">${libHtml()}</div>`}
+function repData(type,md){const A=S.items.filter(i=>!i.archived),det=type==="detail",o=[],H=t=>o.push(md?`\n## ${t}\n`:`\n${t.toUpperCase()}\n`);
+o.push((md?"# ":"")+(det?"Detailed Medication and Ingredient Report":"Physician Appointment Summary"));
+o.push(`Generated: ${today()}`);const rv=S.items.map(i=>i.reviewed).filter(Boolean).sort().pop();o.push(`Inventory last reviewed: ${rv||"Not recorded"}`);
+const sec=(t,L)=>{H(t);if(!L.length)o.push("None listed.");L.forEach(it=>{const f=it.f,m=miss(it);o.push(`${md?"- **":"* "}${f.name||"Unnamed item"}${md?"**":""}${f.brand||f.manufacturer?` (${[f.brand,f.manufacturer].filter(Boolean).join(", ")})`:""}`);
+[["Strength / serving size",f.amount],["Dosage / serving amount",f.dose],["Directions (as entered)",f.directions],["Frequency",f.frequency],["Time of day",f.time],["Active ingredients",lines(f.ingredients).join("; ")]].forEach(([l,v])=>v&&o.push(`    ${l}: ${v}`));
+if(det){[["Other ingredients",f.other],["Start",f.start],["End",f.end],["Notes",f.notes]].forEach(([l,v])=>v&&o.push(`    ${l}: ${v}`));o.push(`    Sources of details: ${FIELDS.filter(x=>f[x[0]]).map(x=>x[0]+" = "+(it.p[x[0]]||"Unverified")).join("; ")}`);
+const refs=[...new Set(lines(f.ingredients).map(libFor).filter(Boolean))];refs.forEach(e=>o.push(`    Educational reference: ${e.n}, ${e.org}, date ${e.d||ND}, ${e.u}`))}
+if(it.img&&(it.img.front||it.img.facts))o.push(`    Label photos on file: ${["front","facts"].filter(k=>it.img[k]).map(k=>photoTitle(it,k)).join(", ")} (shown in the PDF and the printed page)`);
+o.push(`    Status: ${it.archived?"Archived":it.status}${it.sample?" (fictional sample)":""}; last reviewed by user: ${it.reviewed||"not recorded"}`);if(m.length)o.push(`    Missing or uncertain: ${m.join(", ")}`)})};
+sec("Prescription Medications",A.filter(i=>i.cat==="rx"));sec("Dietary Supplements",A.filter(i=>i.cat==="supp"));
+if(det)sec("Archived items",S.items.filter(i=>i.archived));
+if(!det){H("Questions and notes for my appointment");o.push("1. ______________________________","2. ______________________________","3. ______________________________")}
+H("Disclaimer");o.push(DISC,"This report lists information entered by the user and has not been checked for medical accuracy. It does not assess interactions or safety.");return o.join("\n")}
+const csvCell=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+function csv(){const K=FIELDS.map(f=>f[0]);return [["Category","Archived","Status","Last reviewed",...K,"Provenance"].map(csvCell).join(",")].concat(S.items.map(i=>[i.cat==="rx"?"Prescription":"Supplement",i.archived?"Yes":"No",i.status,i.reviewed,...K.map(k=>i.f[k]||""),K.filter(k=>i.f[k]).map(k=>k+": "+(i.p[k]||"Unverified")).join("; ")].map(csvCell).join(","))).join("\n")}
+function rep(){return `${banner()}<h2>Reports &amp; Exports</h2><div class="card np"><label for="rt">Report type</label><select id="rt"><option value="summary" ${S.rep==="summary"?"selected":""}>Physician Appointment Summary</option><option value="detail" ${S.rep==="detail"?"selected":""}>Detailed Medication and Ingredient Report</option></select>
+<div class="row" style="margin-top:12px"><button class="p" data-a="exp" data-f="txt">Download text</button><button data-a="exp" data-f="md">Download Markdown</button><button data-a="exp" data-f="csv">Download CSV</button><button class="p" data-a="exp" data-f="pdf">Download PDF</button><button class="p" data-a="exp" data-f="xlsx">Download Excel</button><button data-a="copy">Copy summary</button></div>
+<p class="warn">Downloaded or printed reports may contain sensitive information. You control where they are saved or shared.</p><p class="mut">PDF and Excel files are built on this page from your inventory. Nothing is uploaded. The PDF uses a plain font, so accented letters appear as question marks. The PDF and the printed page include your label photos. Text, Markdown, CSV and Excel files only note that photos exist.</p></div>
+<h3>Preview</h3><pre class="rep" tabindex="0">${esc(repData(S.rep,false))}</pre>${photoGallery()}`}
+function priv(){return `<h2>Privacy Information</h2><div class="card"><h3>What this page does</h3><ul><li>Keeps entries, barcode values, photos, notes and report previews only in temporary page memory.</li><li>Never uses localStorage, IndexedDB, cookies or service workers, and has no accounts, analytics or tracking.</li><li>Never sends your inventory, photos, notes or report text anywhere.</li><li>Lookups are the only outbound requests. A barcode lookup carries the barcode digits and nothing else. A drug name search carries only the name you type. Lookup is off by default. Turn it on in step 1 of the Scan page to use it. While it is off, no outbound request is made at all.</li><li>Reference links and lookup results contact other sites only when you click them.</li><li>Hosting and reference sites can see ordinary connection details such as your IP address. We make no zero-data-collection claim.</li><li>Clearing memory is best-effort; it can’t guarantee forensic erasure.</li></ul></div>
+<div class="card"><h3>Limits of this build</h3><ul><li>Barcodes are read on your device by ZXing (Apache-2.0). It reads UPC-A, UPC-E, EAN-8, EAN-13, Code 128, Code 39, Code 93, ITF, Codabar, QR, DataMatrix and PDF417. A simpler built-in reader is the fallback. The camera path also tries a 90-degree rotation and a harder search.</li><li>Label text is read on your device by Tesseract.js (Apache-2.0) with English data. The page tries several contrast passes, one of them for glare, corrects a tilted photo, and keeps the best result. It uses the text sizes and the position in the photo to guess the product name.</li><li>Both need the <code>ocr</code> and <code>barcode</code> folders next to this page. Run start.py once to download them, or upload the whole folder to your host.</li><li>Lookup uses four free public sources: NIH DSLD (supplements, public domain), the openFDA NDC directory and openFDA drug labels (US drugs, public domain) and Open Food Facts (food and some supplements, ODbL). The drug labels let a box match by its shop barcode or by a name you type. Results can be missing, old or wrong.</li><li>The product reference has two fictional records. The library holds 39 entries, each paraphrased from an NIH page (ODS, NCCIH or NCI) with its retrieval date shown on the card, and each linked to Memorial Sloan Kettering's page when it has one. Other ingredients are not curated yet. Source dates appear only where a page or its change history gave one.</li><li>A Content Security Policy tag allows scripts, workers, images and media from this page and from blob: URLs. It allows network connections only to this page and to the three lookup hosts, and it blocks frames, fonts and every other outside connection. Turn lookup off if you want no outside connections at all.</li></ul></div>
+<div class="card"><h3>Launch checklist</h3><ul><li>Confirm in browser dev tools that no requests occur while adding, scanning and exporting.</li><li>Refresh and check the inventory is empty; check storage panels are empty.</li><li>Test keyboard-only use, screen readers, 200% zoom, and camera-denied paths.</li><li>Verify every library link and curate its summary and date.</li><li>Independent review: privacy/security, consumer health privacy and state laws, FTC rules, HIPAA applicability, FDA software guidance. Nothing here claims HIPAA compliance or legal immunity.</li></ul></div><p>${DISC}</p>`}
+const enc=new TextEncoder(),CRT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CRT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files,type){const P=[],C=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24];let off=0;
+files.forEach(([n,x])=>{const nb=enc.encode(n),d=enc.encode(x),c=crc(d),h=[...u32(0x04034b50),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...nb];
+P.push(new Uint8Array(h),d);C.push(...[...u32(0x02014b50),...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off),...nb]);off+=h.length+d.length});
+const cd=new Uint8Array(C),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cd.length),...u32(off),...u16(0)]);return new Blob([...P,cd,end],{type})}
+function xlsx(){const K=FIELDS.map(f=>f[0]),H=["Name","Brand","Manufacturer","Strength / serving size","Dose / serving amount","Directions","Frequency","Time of day","Code","Active ingredients","Other ingredients","Start","End","Notes","Status","Last reviewed","Archived","Missing or uncertain","Provenance"];
+const X=v=>String(v??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,""),L=n=>String.fromCharCode(65+n);
+const row=i=>[...K.map(k=>i.f[k]||""),i.archived?"Archived":i.status,i.reviewed,i.archived?"Yes":"No",miss(i).join("; "),K.filter(k=>i.f[k]).map(k=>k+": "+(i.p[k]||"Unverified")).join("; ")];
+const ing=S.items.flatMap(i=>lines(i.f.ingredients).map(l=>{const m=l.match(/^(.*?)\s+([\d.,]+)\s*(\S*)$/);return[i.f.name||"Unnamed",i.cat==="rx"?"Prescription":"Supplement",m?m[1]:l,m?m[2]:"",m?m[3]:"",l,i.p.ingredients||"Unverified"]}));
+const refs=[...new Set(S.items.flatMap(i=>lines(i.f.ingredients)).map(libFor).filter(Boolean))].map(e=>[e.n,e.c,e.org,e.d||ND,e.u,e.o]);
+const SH=[["Prescription Medications",[H,...S.items.filter(i=>i.cat==="rx").map(row)]],["Dietary Supplements",[H,...S.items.filter(i=>i.cat==="supp").map(row)]],["Ingredients",[["Product","Category","Ingredient","Amount","Unit","As entered","Source of detail"],...ing]],["Educational References",[["Ingredient","Category","Source organization","Source date","Link","Source overview"],...refs]],["Report Info",[["Item","Value"],["Generated",today()],["Disclaimer",DISC],["Note","Contains information entered by the user. Not checked for medical accuracy."]]]];
+const sheet=r=>`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="19" width="26" customWidth="1"/></cols><sheetData>${r.map((a,y)=>`<row r="${y+1}">${a.map((v,x)=>`<c r="${L(x)}${y+1}" t="inlineStr"${y?"":' s="1"'}><is><t xml:space="preserve">${X(v)}</t></is></c>`).join("")}</row>`).join("")}</sheetData></worksheet>`;
+const H0='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RN="http://schemas.openxmlformats.org/package/2006/relationships",OD="http://schemas.openxmlformats.org/officeDocument/2006/relationships",CT="application/vnd.openxmlformats-officedocument.spreadsheetml.",n=SH.length;
+const F=[["[Content_Types].xml",H0+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${SH.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join("")}</Types>`],
+["_rels/.rels",H0+`<Relationships xmlns="${RN}"><Relationship Id="rId1" Type="${OD}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+["xl/workbook.xml",H0+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${OD}"><sheets>${SH.map((x,i)=>`<sheet name="${x[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+["xl/_rels/workbook.xml.rels",H0+`<Relationships xmlns="${RN}">${SH.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${OD}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${n+1}" Type="${OD}/styles" Target="styles.xml"/></Relationships>`],
+["xl/styles.xml",H0+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+...SH.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,H0+sheet(x[1])])];
+return zip(F,CT+"sheet")}
+function pdf(text,photos){photos=photos||[];const W=92,PL=62,L=[],pt=l=>String(l).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e]/g,"?").replace(/[\\()]/g,"\\$&");
+text.split("\n").forEach(l=>{l=l.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e]/g,"?");const ind=l.match(/^ */)[0];let r=l;while(r.length>W){let k=r.lastIndexOf(" ",W);if(k<ind.length+2)k=W;L.push(r.slice(0,k));r=ind+"  "+r.slice(k).trimStart()}L.push(r)});
+const pg=[];for(let i=0;i<L.length;i+=PL)pg.push(L.slice(i,i+PL));
+const nT=pg.length,base=4+nT*2;
+const imgs=photos.map(p=>{try{const b=atob(String(p.d).split(",")[1]||""),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return {u,w:p.w,h:p.h,cap:p.cap}}catch(e){return null}}).filter(x=>x&&x.w&&x.h&&x.u.length>100);
+const kids=[...pg.map((_,i)=>4+i*2),...imgs.map((_,j)=>base+3*j+1)].map(n=>n+" 0 R").join(" "),o=[];
+o.push("<</Type/Catalog/Pages 2 0 R>>",`<</Type/Pages/Kids[${kids}]/Count ${nT+imgs.length}>>`,"<</Type/Font/Subtype/Type1/BaseFont/Courier>>");
+pg.forEach((p,i)=>{const c="BT/F1 9.5 Tf 11 TL 40 770 Td\n"+p.map(l=>`(${l.replace(/[\\()]/g,"\\$&")}) '`).join("\n")+"\nET";o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+imgs.forEach((m,j)=>{const io=base+3*j,sc=Math.min(532/m.w,640/m.h),iw=(m.w*sc).toFixed(1),ih=(m.h*sc).toFixed(1),iy=(725-m.h*sc).toFixed(1),c=`BT/F1 10 Tf 40 755 Td (${pt(m.cap).slice(0,95)}) Tj ET\nq ${iw} 0 0 ${ih} 40 ${iy} cm /Im1 Do Q`;
+o.push({head:`<</Type/XObject/Subtype/Image/Width ${m.w}/Height ${m.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length LEN>>`,stream:m.u},`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R>>/XObject<</Im1 ${io} 0 R>>>>/Contents ${io+2} 0 R>>`,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+const parts=[],off=[];let pos=0;const put=b=>{let u=b;if(typeof b==="string"){u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)&255}parts.push(u);pos+=u.length};
+put("%PDF-1.4\n");
+o.forEach((c,i)=>{off.push(pos);put(`${i+1} 0 obj\n`);if(c&&c.stream){put(c.head.replace("LEN",String(c.stream.length))+"\nstream\n");put(c.stream);put("\nendstream\nendobj\n")}else put(c+"\nendobj\n")});
+const x=pos;put(`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+return new Blob(parts,{type:"application/pdf"})}
+function parseLabel(t,cat,lay,alt){const f={};
+const raw=fixOcr(String(t||"")).replace(/\r/g,"").replace(/[ \t]+/g," ");
+const AMT=/(\d+(?:[.,]\d+)?)\s*(mg|mcg|meg|mco|µg|ug|ucg|rng|mq|g|kg|iu|i\.u\.|1u|ml|cfu|billion|million)\b/i;
+const PCT=/(\d{1,3}(?:[.,]\d+)?)\s*%/;
+const unitOf=u=>{u=String(u||"").toLowerCase().replace(/\./g,"");return u==="iu"||u==="1u"?"IU":/^(meg|mco|ucg|µg|ug)$/.test(u)?"mcg":/^(mq|rng)$/.test(u)?"mg":u};
+const HEAD=/^(supplement facts|drug facts|nutrition facts|amount per serving|active ingredient|inactive ingredient|other ingredients|serving size|servings per container|%?\s*daily value|\*?\s*percent daily|uses?\b|purposes?\b|warnings?\b|do not use|ask a doctor|keep out of reach|directions|suggested use|recommended use|dosage|how to use|usage|storage|store at|questions|distributed|manufactured|imported|packaged|rx only|ndc|lots?\b|exp\b|net contents|net wt)/i;
+const clean=s=>s.replace(/\s{2,}/g," ").replace(/^[^\w(]+/,"").replace(/[^\w)%\]\.]+$/,"").trim();
+const junk=s=>{if(!s||s.length<3||!/[a-z]{2}/i.test(s))return true;const a=(s.match(/[A-Za-z]/g)||[]).length;return a/s.length<0.6};
+const wordy=s=>{if(!s)return false;const t=s.replace(/['’]/g,"");const a=(t.match(/[A-Za-z]/g)||[]).length;if(a<4||a/t.length<0.55)return false;const w=t.replace(/[^A-Za-z]+/g," ").trim().split(/\s+/).filter(x=>x.length>=2&&!/^(mg|mcg|kg|ml|iu|oz|lb|cfu|cm|mm|fl)$/i.test(x));if(!w.some(x=>x.length>=3))return false;return w.filter(x=>/[aeiouy]/i.test(x)).length/w.length>=0.8};
+const warnLine=/^(allerg|warn|for external|consult|ask a doctor|do not|keep out|stop use|when using|if pregnant|if you are|directions|suggested use|drug facts|supplement facts|nutrition facts|active ingredient|inactive|other ingredients|contains|distributed|manufactured|questions|purpose|uses\b|storage|store\b)/i;
+const okline=s=>{const a=(s.match(/[A-Za-z]/g)||[]).length;return a/Math.max(1,s.length)>=0.62&&!/[|\\]/.test(s)};
+const ingName=s=>s.replace(/[\s:;.,\-–—(]+$/,"").trim();
+const dirVerb=/^(take|apply|chew|swallow|mix|use|drink|consume|serve)\b/i;
+const skipName=nm=>dirVerb.test(nm)||/^total(\s+\S{0,3})?$/i.test(nm)||/^total\s+(carb|fat|fiber|sugar|calorie)/i.test(nm)||/^(serving|amount|daily value|container|calories)\b/i.test(nm);
+const rowOf=(s,allowPct)=>{const m=s.match(AMT);let nm,amt;
+if(m){nm=s.slice(0,m.index);amt=m[1]+" "+unitOf(m[2])}
+else{if(!allowPct)return null;const pm=s.match(PCT);if(!pm)return null;nm=s.slice(0,pm.index);amt=pm[1]+"%"}
+nm=ingName(nm).replace(/^[^\w(]+/,"");
+if((nm.length<3||!/[a-z]{2}/i.test(nm))&&m){const after=ingName(s.slice(m.index+m[0].length)).replace(/^[^\w(]+/,"");if(/[a-z]{3}/i.test(after))nm=after}
+nm=ingName(nm);return nm?{nm,amt}:null};
+const amtOnly=/^[\d.,]+\s*(?:mg|mcg|g|kg|ml|iu|%)\b/i;
+let L=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);const J=[];
+for(let i=0;i<L.length;i++){if(!AMT.test(L[i])&&!dirVerb.test(L[i])&&!/^[\d.,%*\s†‡]+$/.test(L[i])&&L[i].length<70&&/^[\d.,]+\s*(mg|mcg|meg|mco|µg|ug|ucg|g|iu|1u|ml)\b/i.test(L[i+1]||"")){J.push((L[i]+" "+L[i+1]).trim());i++}else J.push(L[i])}
+L=J;
+const K=[];for(const x of L){const p=K[K.length-1];if(p&&/[A-Za-z]$/.test(p)&&/^[a-z]/.test(x)&&x.split(/\s+/).length<=2&&(p.split(/\s+/).pop()||"").length<=3)K[K.length-1]=p+x;else K.push(x)}
+L=K;const all=L.join(" ");
+const stripPct=s=>s.replace(/[\s,]*\d{1,3}(?:\.\d+)?\s*%\s*$/,"").replace(/[\s*†‡¹²³§]+$/,"").replace(/\s{2,}/g," ").trim();
+const fi=L.findIndex(l=>/^(?:active\s+)?[il]ngredients?\b|^ctive\s+ingr|^amount per serving/i.test(l));
+if(fi>=0){const out=[],stop=/^(other ingredients|inactive ingredient|uses?\b|purposes?\b|warnings?\b|when using|for external|directions|suggest\w*|do not use|questions|distribut\w*|manufactur\w*|store|keep out|other information|contains\b|cont[gai])/i;
+let pend="";const emit=(nm,amt)=>{if(!nm||nm.length<2||nm.length>90||!/[a-z]{2}/i.test(nm)||skipName(nm))return;out.push((nm+" "+amt).replace(/\s+/g," "))};
+for(let i=fi;i<L.length;i++){const l=L[i];if(i>fi&&stop.test(l))break;if(/^(amount per serving|active ingredient|serving size|servings per|%?\s*daily value)/i.test(l))continue;
+const s=stripPct(l),rw=rowOf(s,cat==="rx");
+if(rw){emit(rw.nm,rw.amt);pend="";if(out.length>=40)break;continue}
+const m2=s.match(AMT);
+if(m2&&pend){emit(pend,m2[1]+" "+unitOf(m2[2]));pend="";continue}
+if(!s||/^[\d.,%\s*†‡]+$/.test(s))continue;
+pend=wordy(s)&&s.length<=60&&!/\b(serving|amount|daily|value|container|calories)\b/i.test(s)?s:""}
+if(out.length)f.ingredients=out.join("\n")}
+if(!f.ingredients&&cat==="supp"){const out=[];for(const l of L){const rw=rowOf(stripPct(l),false);if(!rw)continue;const nm=rw.nm;if(nm.length<3||nm.length>80||!/[a-z]{3}/i.test(nm)||/serving|amount per|daily value|other ingr/i.test(nm)||skipName(nm))continue;out.push((nm+" "+rw.amt).replace(/\s+/g," "));if(out.length>=40)break}if(out.length)f.ingredients=out.join("\n")}
+const layRows=()=>{if(!lay||lay.length<3)return [];
+const A2=/^(\d{1,4}(?:[.,]\d+)?)\s*(mg|mcg|meg|mco|µg|ug|ucg|rng|mq|g|kg|iu|i\.u\.|ml|cfu|billion|million)\b/i,P2=/^(\d{1,3}(?:[.,]\d+)?)\s*%$/;
+const isName=l=>{const s=(l.t||"").trim();return s.length>=3&&s.length<=70&&/[a-z]{3}/i.test(s)&&!/[|]/.test(s)&&!HEAD.test(s)&&!warnLine.test(s)&&!/^(serving|amount|daily|value|other|inactive|suggested|directions|distributed|manufactured|contains|warning|drug|supplement|nutrition|net|quantity)/i.test(s.replace(/^[^A-Za-z]+/,""))};
+const cells=[],names=[];
+for(const l of lay){const s=(l.t||"").trim();if(!s)continue;
+if(A2.test(s)||(cat==="rx"&&P2.test(s))){cells.push({l,s});continue}
+if(isName(l))names.push(l)}
+cells.sort((a,b)=>a.l.y0-b.l.y0);names.sort((a,b)=>a.y0-b.y0);
+const spac=[];for(let i=1;i<names.length;i++){const d=(names[i].y0+names[i].h/2)-(names[i-1].y0+names[i-1].h/2);if(d>8)spac.push(d)}
+spac.sort((a,b)=>a-b);const gap=spac.length?spac[spac.length>>1]:40;
+const out=[],used=new Set();
+for(const n of names){const nyc=n.y0+n.h/2;let best=null,bd=1e9;
+for(const c of cells){if(used.has(c))continue;
+if(n.x1>c.l.x0+40)continue;
+if(c.l.x0-n.x1>Math.max(520,c.l.x0*0.95))continue;
+const dy=c.l.y0+c.l.h/2-nyc;
+if(dy<-Math.max(8,n.h*0.6)||dy>Math.max(18,gap*1.05))continue;
+const d=Math.abs(dy);if(d<bd){best=c;bd=d}}
+if(!best)continue;used.add(best);
+const m=best.s.match(A2)||best.s.match(P2);if(!m)continue;
+const nm=ingName(n.t);if(nm.length<2||nm.length>90||skipName(nm))continue;
+out.push({nm,amt:(m[2]?m[1]+" "+unitOf(m[2]):m[1]+"%")})}
+return out};
+const lr=layRows(),oldRows=lines(f.ingredients||"");
+if(lr.length>oldRows.length){const have=lr.map(r=>norm(r.nm));
+if(oldRows.map(l=>norm(l.replace(/\s+\d.*$/,""))).filter(Boolean).every(n=>have.some(m=>m.includes(n)||n.includes(m))))f.ingredients=lr.map(r=>r.nm+" "+r.amt).join("\n")}
+const sv=L.find(l=>/serving size/i.test(l)||/^(?:serving\s+)?size\s*:?\s*\d/i.test(l));
+if(sv){const v=sv.replace(/^.*?(?:serving\s+)?size\s*:?\s*/i,"").trim();if(v&&v.length<60&&cat==="supp"){f.amount=v;f.dose=v}}
+const oiHdr=/^\s*(?:other|inactive)\s+[il]ngred\w*\s*[:.]?/i,oiBare=/^\s*(?:other|inactive)\s*[:.]?\s*$/i;
+const oi=L.findIndex(l=>oiHdr.test(l)||oiBare.test(l));
+if(oi>=0){const buf=[];const first=L[oi].replace(/^.*?(?:other\s*[il]ngred\w*|inactive\s*[il]ngred\w*)\s*[:.]?\s*/i,"").trim();if(first&&first!==L[oi])buf.push(first);
+for(let i=oi+1;i<L.length&&buf.length<6;i++){if(/^(contains|cont[gai]\w*|no\s+(artificial|preservative|gluten|sugar|additive|gmo)|distribut\w*|manufactur\w*|suggest\w*|directions|warnings?|store|questions|keep out|do not|take\b|apply\b|net contents|made |other information|for external|when using)/i.test(L[i]))break;if(!junk(L[i])&&!(L[i].length<7&&!/\s/.test(L[i])))buf.push(L[i])}
+const o=buf.join(" ").replace(/\s+/g," ").replace(/^[.,;\s]+/,"").trim();if(o)f.other=o.slice(0,400)}
+const di=L.findIndex(l=>/^(directions|suggest\w*(?:\s+use)?|recommended(?:\s+use)?|dosage|how to use|usage)\b/i.test(l));
+if(di>=0){const buf=[],lab=/^(directions|suggest\w*(?:\s+use)?|recommended(?:\s+use)?|dosage|how to use|usage)\s*[:.\-–—]?\s*/i;
+const first=L[di].replace(lab,"").trim().replace(/^[•●■▪◦*\-–—]\s+|^[mseo©]\s+(?=[a-z])/i,"");if(first)buf.push(first);
+for(let i=di+1;i<L.length&&buf.length<5;i++){if(/^(other ingredients|inactive|warnings?|when using|for external|if pregnant|do not use|stop use|allergy alert|ask a doctor|keep out|store|questions|other information|contains|cont[gai]|distribut\w*|manufactur\w*|\*)/i.test(L[i])||amtOnly.test(L[i]))break;if(!junk(L[i])&&okline(L[i]))buf.push(L[i])}
+const s=buf.join(" ").replace(/\s+/g," ").trim();if(s.split(/\s+/).length>=2&&s.length>=8)f.directions=s.slice(0,300)}
+if(!f.directions){const i0=L.findIndex(l=>/\b(take|apply|chew|swallow|dissolve|place under)\b/i.test(l)&&!HEAD.test(l)&&l.length<170&&/[a-z]{3}/i.test(l)&&okline(l));
+if(i0>=0){const buf=[];for(let k=i0;k<L.length&&buf.length<4;k++){if(k>i0&&(/^(other ingredients|inactive|warnings?|when using|do not\b|ask a doctor|keep out|store|questions|other information|contains|cont[gai]|distribut\w*|manufactur\w*|\*)/i.test(L[k])||amtOnly.test(L[k])))break;if(!junk(L[k])&&okline(L[k]))buf.push(L[k])}
+const s=buf.join(" ").replace(/\s+/g," ").trim();if(s.split(/\s+/).length>=2&&s.length>=8)f.directions=s.slice(0,300)}}
+if(cat==="rx"&&!f.amount){const m=all.match(AMT);if(m)f.amount=m[1]+" "+m[2]}
+const base=(f.directions||"")+" "+all;
+const fr=base.match(/(?:once|twice|three times|four times|\d+\s*times?)\s*(?:a|per|each)?\s*(?:day|daily|week|night)|every\s+\d+\s*(?:-\s*\d+\s*)?(?:hours?|days?|weeks?)|every\s+other\s+(?:day|morning|night)|\bdaily\b(?!\s*value)|\bweekly\b/i);
+if(fr)f.frequency=fr[0].toLowerCase().replace(/\s+/g," ");
+const tm=base.match(/\b(in the morning|in the evening|at bedtime|at night|before bed|with (?:a )?(?:meal|food)|on an empty stomach|with breakfast|with dinner|before meals?)\b/i);
+if(tm)f.time=tm[0].toLowerCase();
+const formy=/vitamin|multivitamin|supplement|capsule|tablet|softgel|gummy|powder|chew|drop|liquid|oil|cream|ointment|plus|advanced|extra|\d+\s*(?:mg|mcg|iu|g)\b/i;
+const ingRow=s=>/\d{1,3}(?:\.\d+)?\s*%/.test(s)||/\(\s*as\s/i.test(s)||/^[\d.,\s%†*]+$/.test(s)||/^(serving|amount|daily value|container)\b/i.test(s);
+const ingNorm=new Set(lines(f.ingredients||"").map(norm));
+if(lay&&lay.length){const hi=lay.find(x=>/^(suppl\w*|nutri\w*|drug\b)/i.test((x.t||"").trim())&&(x.t||"").trim().length<=22);
+const fY=hi?hi.y0:undefined,cand=[];
+for(const x of lay){const s=clean(x.t||"");if(!s||s.length<3||s.length>90||HEAD.test(s)||!/[a-z]{3}/i.test(s)||ingRow(s)||ingNorm.has(norm(s))||norm(s).length<4||!wordy(s)||x.c<55||warnLine.test(s))continue;
+cand.push({t:s,h:x.h||0,w:s.split(/\s+/).length,y:x.y0||0})}
+if(cand.length&&fY!==undefined){const above=cand.filter(c=>c.y+(c.h||0)<=fY+2);if(above.length){above.sort((a,b)=>b.h-a.h);
+const a=above[0],bq=above[1];if(bq&&a.w<=4&&(!formy.test(a.t)||a.h>bq.h*2)){f.brand=a.t;f.name=bq.t}else f.name=a.t}}
+else if(cand.length&&fY===undefined){cand.sort((a,b)=>b.h-a.h);f.name=cand[0].t}}
+if(!f.name&&!lay){const sfi=L.findIndex(l=>/^(suppl\w*|nutri\w*|drug)\s+facts/i.test(l));const c=L.filter((l,ix)=>(sfi<0||ix<sfi)&&!ingNorm.has(norm(l))&&!HEAD.test(l)&&!warnLine.test(l)&&!/^(drug|suppl|nutri)/i.test(l)&&l.length>=5&&l.length<=90&&/[a-z]{3}/i.test(l)&&!/^[\d.,]+$/.test(l)&&!ingRow(l)&&wordy(l));if(c.length)f.name=clean(c[0])}
+if(f.name)f.name=clean(f.name);
+if(f.brand&&f.name&&f.brand.toLowerCase()===f.name.toLowerCase())delete f.brand;
+const ndc=all.match(/\b\d{4,5}-\d{3,4}-\d{1,2}\b/);if(ndc)f.code=ndc[0];
+if(!f.code&&S&&S.scan&&S.scan.code)f.code=digitsOf(S.scan.code);
+if(!f.code){const up=all.match(/\b\d{12,14}\b/);if(up)f.code=up[0]}
+const mf=raw.match(/(?:distributed|manufactured|made|packed|imported)\s+(?:by|for)\s*:?\s*([^\n]+)/i);if(mf)f.manufacturer=mf[1].replace(/\s+/g," ").trim().slice(0,120);
+if(f.ingredients&&f.name){const keep=lines(f.ingredients).filter(l=>{const n=norm(l);return n!==norm(f.name)&&(!f.brand||n!==norm(f.brand))});if(keep.length)f.ingredients=keep.join("\n")}
+if(!f.ingredients&&alt){try{const g=parseLabel(alt,cat,null);if(g.ingredients)f.ingredients=g.ingredients}catch(e){}}
+Object.keys(f).forEach(k=>{if(!String(f[k]||"").trim())delete f[k]});return f}
+const EP={L:["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"],G:["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"],R:["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"]},PAR=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+const rlen=b=>{const o=[];let c=b[0],n=0;for(const x of b){if(x===c)n++;else{o.push(n);c=x;n=1}}o.push(n);return o};
+const PT=[];for(const t of "LGR")EP[t].forEach((b,d)=>PT.push({t,d,r:rlen(b)}));
+const gtinOk=d=>{let s=0;for(let i=d.length-2,w=3;i>=0;i--,w=4-w)s+=+d[i]*w;return(10-s%10)%10===+d[d.length-1]};
+function mat(w,ts){const s=(w[0]+w[1]+w[2]+w[3])/7;if(!s)return null;let b=null;for(const p of PT){if(!ts.includes(p.t))continue;let e=0;for(let k=0;k<4;k++){const x=w[k]/s-p.r[k];e+=x*x}if(!b||e<b.e)b={t:p.t,d:p.d,e}}return b&&b.e<.7?b:null}
+function dec(r,i,n){const dg=n===13?6:4;if(i+3+dg*8+8>r.length)return null;const m=(r[i]+r[i+1]+r[i+2])/3;if([r[i],r[i+1],r[i+2]].some(x=>x<m*.5||x>m*1.7))return null;
+let p=i+3,L=[],par="",Rr=[];for(let k=0;k<dg;k++){const x=mat(r.slice(p,p+4),n===13?"LG":"L");if(!x)return null;L.push(x.d);par+=x.t;p+=4}
+const c=r.slice(p,p+5),cm=(c[0]+c[1]+c[2]+c[3]+c[4])/5;if(c.some(x=>x<cm*.4||x>cm*1.9))return null;p+=5;
+for(let k=0;k<dg;k++){const x=mat(r.slice(p,p+4),"R");if(!x)return null;Rr.push(x.d);p+=4}
+let d;if(n===13){const f=PAR.indexOf(par);if(f<0)return null;d=[f,...L,...Rr]}else d=[...L,...Rr];d=d.join("");return gtinOk(d)?d:null}
+function lineScan(a,H){const n=a.length;let lo=255,hi=0;for(let i=0;i<n;i++){const v=a[i];if(v<lo)lo=v;if(v>hi)hi=v}if(hi-lo<40)return;
+const pre=new Float32Array(n+1);for(let i=0;i<n;i++)pre[i+1]=pre[i]+a[i];const W=Math.max(30,n>>3);
+for(let mode=0;mode<2;mode++){const bin=new Uint8Array(n);for(let i=0;i<n;i++){let t;if(mode){const x=Math.max(0,i-W),y=Math.min(n,i+W);t=(pre[y]-pre[x])/(y-x)*.9}else t=(lo+hi)/2;bin[i]=a[i]<t?1:0}
+let r=rlen(bin),b0=bin[0];for(let rev=0;rev<2;rev++){for(let i=0;i+43<=r.length;i++){if((i%2===0)===(b0===1)){const c=dec(r,i,13)||dec(r,i,8);if(c)H[c]=(H[c]||0)+1}}const last=b0^((r.length-1)&1);r=r.slice().reverse();b0=last}}}
+function decodeCanvas(cv){const w=cv.width,h=cv.height,d=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<w*h;i++)g[i]=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;const H={};
+for(let k=0;k<40;k++){const y=Math.floor((h-1)*(.06+.88*k/39));lineScan(g.subarray(y*w,y*w+w),H)}
+const col=new Uint8Array(h);for(let k=0;k<40;k++){const x=Math.floor((w-1)*(.06+.88*k/39));for(let y=0;y<h;y++)col[y]=g[y*w+x];lineScan(col,H)}
+const ks=Object.keys(H),best=Object.entries(H).filter(e=>!ks.some(k=>k.length>e[0].length&&k.includes(e[0]))).sort((a,b)=>b[1]-a[1])[0];if(!best||best[1]<2)return"";const c=best[0];return c.length===13&&c[0]==="0"?c.slice(1):c}
+const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=()=>no(new Error("missing"));document.head.appendChild(t)});
+const digitsOf=s=>{const m=String(s??"").match(/\d{8,14}/g);return m?m.sort((a,b)=>b.length-a.length)[0]:""};
+let zxP=null;
+function loadZX(){if(window.ZXing)return Promise.resolve();if(zxP)return zxP;
+zxP=new Promise((ok,no)=>{const t=document.createElement("script");t.src="barcode/zxing.min.js";t.onload=()=>ok();t.onerror=()=>{zxP=null;no(new Error("novendor"))};document.head.appendChild(t)});return zxP}
+const ZF=["UPC_A","UPC_E","EAN_13","EAN_8","CODE_128","CODE_39","CODE_93","ITF","CODABAR","QR_CODE","DATA_MATRIX","PDF_417"];
+function zxTry(cv,hard){const Z=window.ZXing;if(!Z)return "";
+try{const fm=ZF.map(n=>Z.BarcodeFormat[n]).filter(v=>typeof v==="number"),h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,fm);if(hard)h.set(Z.DecodeHintType.TRY_HARDER,true);
+const bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)));
+const r=new Z.MultiFormatReader().decode(bmp,h);return r&&r.getText?String(r.getText()):""}catch(e){return ""}}
+function zxSpin(cv){const r=document.createElement("canvas");r.width=cv.height;r.height=cv.width;const g=r.getContext("2d");g.translate(r.width/2,r.height/2);g.rotate(Math.PI/2);g.drawImage(cv,-cv.width/2,-cv.height/2);return r}
+async function zxDecode(cv){try{await loadZX()}catch(e){return ""}
+let c=zxTry(cv,false);if(!c)c=zxTry(cv,true);if(!c)c=zxTry(zxSpin(cv),true);return c?digitsOf(c):""}
+// ---- OCR text repair: digit/letter confusions and unit typos (only inside "number + unit" tokens) ----
+function fixOcr(t){const M={O:"0",o:"0",l:"1",I:"1",i:"1",S:"5",s:"5",B:"8",Z:"2"};
+const UM={m9:"mg",mq:"mg",rng:"mg",mcq:"mcg",meg:"mcg",mco:"mcg",ucg:"mcg","µg":"mcg",ug:"mcg","1u":"IU",lu:"IU",iu:"IU","i.u.":"IU"};
+const re=/(^|[^A-Za-z0-9.])([0-9OolIiSsBZ][0-9OolIiSsBZ.,]*)(\s*)(mg|m9|mq|rng|mcg|mcq|meg|mco|ucg|µg|ug|kg|g|iu|lu|1u|i\.u\.|ml|cfu|%)(?![A-Za-z0-9])/gi;
+return String(t||"").split("\n").map(l=>l.replace(re,(m,p,n,sp,u)=>{if(!/\d/.test(n)&&!/^[OolI]{2,}$/.test(n))return m;
+const num=n.replace(/[OolIiSsBZ]/g,c=>M[c]),k=u.toLowerCase();let un=UM[k]||(k==="g"||k==="kg"||k==="ml"||k==="cfu"||k==="%"||k==="mg"||k==="mcg"?k:u);if(k==="iu")un="IU";return p+num+sp+un})).map(l=>l.replace(/^(.*?\b(folate|folic|biotin|selen\w*|vitamin k\d?|cobalamin|b-?12|chromium|iodine)\b[^\d\n]*?)(\d+(?:[.,]\d+)?)(\s*)mg\b/i,(m,pre,k,num,sp)=>{const L={folate:1.5,folic:1.5,biotin:10,cobalamin:10,"b12":10,"b-12":10,chromium:1,iodine:1,"vitamin k":1,"vitamin k1":1,"vitamin k2":1},kk=k.toLowerCase(),lim=/^selen/.test(kk)?0.5:L[kk];return lim&&parseFloat(num.replace(",","."))>lim?pre+num+sp+"mcg":m})).join("\n")}
+// ---- barcode: image enhancement variants for glare / blur / low contrast ----
+function enhCv(cv,mode){const w=cv.width,h=cv.height,o=document.createElement("canvas");o.width=w;o.height=h;const c=o.getContext("2d",{willReadFrequently:true});c.drawImage(cv,0,0);
+const im=c.getImageData(0,0,w,h),d=im.data,n=w*h,g=new Float32Array(n),H=new Uint32Array(256);
+for(let i=0;i<n;i++){const v=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;g[i]=v;H[v|0]++}
+const pct=p=>{let a=0,t=n*p;for(let i=0;i<256;i++){a+=H[i];if(a>=t)return i}return 255};
+let lo=pct(0.01),hi=pct(mode==="glare"?0.9:0.99);if(hi-lo<20){lo=0;hi=255}
+const st=v=>Math.max(0,Math.min(255,(Math.min(v,hi)-lo)*255/(hi-lo)));
+let out=g.map(st);
+if(mode==="sharp"){const b=new Float32Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;b[i]=(out[i-1]+out[i+1]+out[i-w]+out[i+w]+out[i])/5}
+out=out.map((v,i)=>Math.max(0,Math.min(255,v+1.6*(v-(b[i]||v)))))}
+if(mode==="deblur"){const box=(src,r)=>{const t=new Float32Array(n),q=new Float32Array(n);for(let y=0;y<h;y++){let a=0;const o0=y*w;for(let x=-r;x<=r;x++)a+=src[o0+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o0+x]=a/(2*r+1);a+=src[o0+Math.min(w-1,x+r+1)]-src[o0+Math.max(0,x-r)]}}
+for(let x=0;x<w;x++){let a=0;for(let y=-r;y<=r;y++)a+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){q[y*w+x]=a/(2*r+1);a+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return q};
+const r=Math.max(2,Math.round(Math.min(w,h)/90)),b=box(box(out,r),r);out=out.map((v,i)=>Math.max(0,Math.min(255,v+3*(v-b[i]))))}
+for(let i=0;i<n;i++){const v=out[i];d[i*4]=d[i*4+1]=d[i*4+2]=v}c.putImageData(im,0,0);return o}
+async function decodeAny(cv){let a=await zxDecode(cv);if(a)return a;
+for(const m of ["contrast","sharp","glare","deblur"]){let e;try{e=enhCv(cv,m)}catch(x){continue}a=await zxDecode(e)||decodeCanvas(e);if(a)return a}
+return decodeCanvas(cv)||""}
+// ---- barcode normalisation ----
+function normGtin(x){const d=String(x||"").replace(/\D/g,"");if(!d)return {digits:"",valid:false,reason:"empty"};
+if(![8,12,13,14].includes(d.length))return {digits:d,valid:false,reason:"length "+d.length+" is not a UPC/EAN/GTIN"};
+const ok=gtinOk(d);if(!ok)return {digits:d,valid:false,reason:"check digit does not match (misread?)"};
+const g14=d.padStart(14,"0"),a=g14.startsWith("00")?g14.slice(2):null;return {digits:d,valid:true,gtin14:g14,upca:a&&a.length===12?a:"",ean13:g14.slice(1),reason:""}}
+// ---- cross-check what the label says against what the database says ----
+const amtOf=s=>{const m=String(s||"").match(/(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg|ug|g|iu)\b/i);if(!m)return null;let v=parseFloat(m[1].replace(",",".")),u=m[2].toLowerCase();if(u==="µg"||u==="ug")u="mcg";if(u==="mg"){v*=1000;u="mcg"}else if(u==="g"){v*=1e6;u="mcg"}return {v,u:u==="iu"?"IU":u}};
+function crossCheck(f,o){const notes=[];let pen=0;f=f||{};o=o||{};
+if(o.brand&&f.brand&&cover(toks(o.brand),toks(f.brand))<0.5){notes.push("Brand on your label (“"+o.brand+"”) is different from the match (“"+f.brand+"”).");pen+=0.35}
+if(o.name&&f.name){const a=toks(o.name),b=toks(f.name);if(Math.max(cover(a,b),cover(b,a))<0.4){notes.push("Product name on your label (“"+o.name+"”) is different from the match (“"+f.name+"”).");pen+=0.3}}
+const sa=amtOf(o.dose),sb=amtOf(f.dose);if(sa&&sb&&sa.u===sb.u&&Math.abs(sa.v-sb.v)/Math.max(sa.v,sb.v)>0.1){notes.push("Serving size differs (label “"+o.dose+"”, match “"+f.dose+"”).");pen+=0.15}
+const L=ingRows(o.ingredients||""),R=ingRows(f.ingredients||"");let bad=0,seen=0;
+for(const x of L){const xa=amtOf(x.amt);if(!xa)continue;const xt=toks(x.nm);const y=R.find(r=>{const rt=toks(r.nm);return amtOf(r.amt)&&xt.length&&rt.length&&cover(xt,rt)>=0.6&&cover(rt,xt)>=0.34});if(!y)continue;const ya=amtOf(y.amt);if(ya.u!==xa.u)continue;seen++;if(Math.abs(xa.v-ya.v)/Math.max(xa.v,ya.v)>0.1){bad++;notes.push(x.nm+": label says "+x.amt+", match says "+y.amt+".")}}
+if(bad)pen+=Math.min(0.35,0.15*bad);
+return {ok:pen===0,penalty:Math.min(0.8,pen),notes,checked:seen}}
+// ---- structured result for every lookup path ----
+function pipelineResult(r,o,code,cand){const g=normGtin(code),base={status:"not_found",source:null,product_name:"",brand:"",product_url:"",confidence:0,confidence_label:"none",ingredients:[],barcode:g,notes:[]};
+if(!r&&!cand){if(code&&!g.valid)base.notes.push("Barcode not accepted: "+g.reason);base.notes.push("No product was found. Enter it by hand or scan the label.");return base}
+const f=(r&&r.fields)||(cand&&cand.fields)||{},src=r?(/^NIH DSLD/i.test(r.source)?"NIH DSLD":r.source):"NIH DSLD (name search)";
+let conf=r?(/^NIH DSLD/i.test(r.source)?0.95:/Open Food/i.test(r.source)?0.6:0.8):Math.min(0.85,cand.score||0.5);
+if(r&&!g.valid){conf-=0.3;base.notes.push("Barcode check digit is not valid, so this match may belong to a different code.")}
+const cc=crossCheck(f,o);conf-=cc.penalty;cc.notes.forEach(n=>base.notes.push(n));
+conf=Math.max(0,Math.min(1,conf));
+const lab=conf>=0.85?"high":conf>=0.6?"medium":"low";
+return Object.assign(base,{status:cc.ok&&conf>=0.6?"matched":"low_confidence",source:src,product_name:f.name||"",brand:f.brand||"",product_url:(r&&r.url)||(cand&&cand.url)||"",confidence:Math.round(conf*100)/100,confidence_label:lab,ingredients:ingRows(f.ingredients||"").map(x=>({name:x.nm,amount:x.amt})),crossCheck:cc})}
+// keyword (name) search through NIH's browse endpoint; tolerant of hit shapes
+const hitsOf=r=>{const a=r&&(r.hits||r.data||r.results||(Array.isArray(r)?r:null));return (Array.isArray(a)?a:[]).map(x=>x&&typeof x==="object"?{_id:x._id!=null?x._id:(x.id!=null?x.id:x.dsldId),_source:x._source||x}:null).filter(Boolean)};
+
+const varW=s=>new Set((String(s||"").toLowerCase().match(/\b(extra|strength|plus|max|maximum|double|triple|high|ultra|forte|mega|ultimate|advanced|junior|kids|children|womens|women|mens|men)\b|\b50\s*\+/g)||[]).map(x=>x.replace(/\s/g,"")));
+const camelK=k=>k[0]==="_"?k:k.replace(/_([a-z0-9])/g,(m,c)=>c.toUpperCase());
+function normNih(x){if(Array.isArray(x))return x.map(normNih);if(x&&typeof x==="object"){const o={};for(const k in x){o[k]=normNih(x[k]);const c=camelK(k);if(c!==k&&!(c in x))o[c]=o[k]}if(o._id==null){const i=o.dsldId!=null?o.dsldId:o.id;if(i!=null)o._id=i}return o}return x}
+async function jget(url,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||8000);
+try{const r=await fetch(url,{signal:ac.signal,mode:"cors",headers:{Accept:"application/json"}});if(!r.ok)return null;const j=await r.json();return /ods\.od\.nih\.gov/.test(url)?normNih(j):j}catch(e){return null}finally{clearTimeout(tm)}}
+const DSL="https://api.ods.od.nih.gov/dsld/v9/";
+const FILL=new Set(["the","and","for","with","plus","of","by","dietary","supplement","supplements","capsule","capsules","tablet","tablets","softgel","softgels","gummies","gummy","count","veggie","vegan","extra","strength","formula"]);
+const toks=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/(\d),(\d)/g,"$1$2").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(w=>w&&!FILL.has(w));
+const cover=(a,b)=>{if(!a.length||!b.length)return 0;let n=0;for(const x of a)if(b.some(y=>y===x||(x.length>3&&y.length>3&&(y.startsWith(x)||x.startsWith(y)))))n++;return n/a.length};
+async function dsldMatch(name,brand,ings,code){
+const full=(String(brand||"")+" "+String(name||"")).replace(/\s+/g," ").trim(),qt=toks(full);if(!qt.length)return [];
+const nm=String(name||"").replace(/"/g,"").trim(),qs=[...new Set([full,nm,nm?'"'+nm+'"':""].filter(x=>x&&x.replace(/"/g,"").trim().length>=3))].slice(0,3);
+const rs=await Promise.all([...qs.map(q=>jget(DSL+"search-filter?size=15&q="+encodeURIComponent(q),9000)),jget(DSL+"browse-products/?method=by_keyword&q="+encodeURIComponent(full),9000)]);
+const seen=new Map();
+for(const r of rs)for(const h of hitsOf(r)){const id=h&&h._id,s=h&&h._source;if(id==null||!s||seen.has(String(id)))continue;
+const ht=toks((s.brandName||"")+" "+(s.fullName||"")),vq=varW(full),vh=varW((s.brandName||"")+" "+(s.fullName||"")),vs=[...vq].some(w=>!vh.has(w))||[...vh].some(w=>!vq.has(w));seen.set(String(id),{id:String(id),ns:0.75*cover(qt,ht)+0.25*cover(ht,qt)-(vs?0.15:0)})}
+const top=[...seen.values()].sort((a,b)=>b.ns-a.ns).slice(0,4).filter(x=>x.ns>=0.3);
+const labs=await Promise.all(top.map(x=>jget(DSL+"label/"+encodeURIComponent(x.id),9000)));
+const want=(ings||[]).map(x=>({t:toks(x),k:(libFor(x)||{}).n||"",a:amtOf(x)})).filter(x=>x.t.length);
+const dg=s=>String(s||"").replace(/\D/g,""),c12=s=>dg(s).replace(/^0+/,"").padStart(12,"0"),cd=dg(code),out=[];
+top.forEach((x,i)=>{const l=labs[i];if(!l||!l.fullName)return;const f=dsldFields(l),have=[];
+const qa=r=>{const q=(r.quantity||[])[0]||{};return q.quantity?amtOf(q.quantity+" "+(q.unit||"")):null};(l.ingredientRows||[]).forEach(r=>{have.push({t:toks(r.name),k:(libFor(r.name)||{}).n||"",a:qa(r)});(r.nestedRows||[]).forEach(n=>have.push({t:toks(n.name),k:(libFor(n.name)||{}).n||"",a:qa(n)}))});
+let m=0,bad=0;for(const o of want){const hs=have.filter(h=>(o.k&&o.k===h.k)||(cover(o.t,h.t)>=0.6&&cover(h.t,o.t)>=0.34));if(!hs.length)continue;if(o.a&&hs.every(h=>h.a&&h.a.u===o.a.u&&Math.abs(h.a.v-o.a.v)/Math.max(h.a.v,o.a.v)>0.1))bad++;else m++}
+const ing=want.length?{m,n:want.length,bad}:null,upc=!!(cd&&dg(l.upcSku)&&c12(l.upcSku)===c12(cd));
+let sc=ing?0.55*x.ns+0.45*((m+0.4*bad)/want.length):x.ns;if(upc)sc=1;if(l.offMarket)sc-=0.08;
+out.push({id:x.id,name:f.name,brand:f.brand,net:((l.netContents||[])[0]||{}).display||"",off:!!l.offMarket,upc,ing,score:sc,fields:f,url:"https://dsld.od.nih.gov/label/"+x.id})});
+out.sort((a,b)=>b.score-a.score);return out.filter(x=>x.score>=0.5).slice(0,4)}
+async function findCands(name,brand,ings,code){
+if(!S.scan.on){S.scan.cands=[];S.scan.cmsg="Online lookup is off. Tick the box under the barcode to search the NIH database.";return render()}
+if(S.scan.cbusy)return;
+S.scan.cbusy=true;S.scan.cands=null;S.scan.cmsg="";say("Searching the NIH supplement database…");if(!S.edit)render();
+let c=[];try{c=await dsldMatch(name,brand,ings,code)}catch(e){}
+S.scan.cbusy=false;S.scan.cands=c;
+S.scan.cmsg=c.length?"":"No close match in the NIH supplement database. Try just the brand and product name, or fewer words. Some products, such as imports and a few store brands, are not listed. You can enter the details by hand.";
+say(c.length?"Found "+c.length+" possible match"+(c.length===1?"":"es")+".":S.scan.cmsg);if(!S.edit)render();
+const el=$("#cands");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
+function autoMatch(){if(!S.scan.on)return;
+const f=S.scan.fields||{},fr=S.scan.front||{},lk=(S.scan.look&&S.scan.look.fields)||{};
+const name=fr.name||f.name||lk.name||"",brand=fr.brand||f.brand||lk.brand||"",ings=ingRows(f.ingredients||lk.ingredients||"").map(r=>r.nm);
+if(!toks(name+" "+brand).length){S.scan.cands=null;S.scan.cmsg="No product name was read from the label, so the database could not be searched. Scan the front of the bottle, or type the name in step 2.";return render()}
+return findCands(name,brand,ings,S.scan.code)}
+function candCard(){if(S.scan.cbusy)return `<div class="card" id="cands" role="status" aria-busy="true"><p class="ok">Searching the NIH supplement database…</p></div>`;
+const c=S.scan.cands;if(c===null||c===undefined)return S.scan.cmsg?`<div class="card" id="cands"><p class="warn" role="alert">${esc(S.scan.cmsg)}</p></div>`:"";
+if(!c.length)return `<div class="card" id="cands"><p class="warn" role="alert">${esc(S.scan.cmsg||"No match found.")}</p></div>`;
+return `<div class="card found" id="cands"><h3>Is one of these your product?</h3><p class="mut">Matches in the NIH Dietary Supplement Label Database. Pick the one that matches your bottle, then check every field.</p>${c.map((x,i)=>`<div class="cand"><p><strong>${esc(x.name)}</strong><br><span class="mut">${esc(x.brand)}${x.net?" · "+esc(x.net):""}</span>${x.off?' <span class="tag warn">Discontinued label</span>':""}${x.upc?' <span class="tag ok">Barcode matches</span>':""}<br>${x.ing?`<span class="mut">${x.ing.m} of ${x.ing.n} ingredients read from your label match</span> · `:""}<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View record</a></p><button class="p" data-a="usecand" data-i="${i}">This is my product</button></div>`).join("")}<div class="row"><button data-a="manual">None of these, enter by hand</button></div></div>`}
+function dsldFields(l){const ss=(l.servingSizes||[])[0]||{},serve=[ss.minQuantity||ss.maxQuantity,ss.unit].filter(Boolean).join(" ");
+const row=(r)=>{const q=(r.quantity||[])[0]||{};return [r.name,q.quantity?q.quantity+" "+(q.unit||""):""].filter(Boolean).join(" ").trim()};
+const ing=[...new Set((l.ingredientRows||[]).flatMap(r=>[row(r),...(r.nestedRows||[]).map(row)]).filter(Boolean))].slice(0,40);
+const oi=((l.otheringredients&&l.otheringredients.ingredients)||[]).map(x=>x.name).filter(Boolean).join(", ")||(l.otheringredients&&l.otheringredients.text)||"";
+const man=((l.contacts||[]).find(c=>(c.types||[]).includes("Manufacturer"))||{}).contactDetails||{};
+const nc=((l.netContents||[])[0]||{}).display||"";
+const f={name:(l.fullName||"").trim(),brand:(l.brandName||"").trim(),manufacturer:(man.name||"").trim(),amount:serve?"Serving size "+serve:"",dose:serve,ingredients:ing.join("\n"),other:oi};
+if(nc)f.notes="Net contents: "+nc;return f}
+async function dsldLookup(d){const a=upcA(d)||d,t0=Date.now(),qs=[],seen=new Set();
+const sp=a.length===12?a[0]+" "+a.slice(1,6)+" "+a.slice(6,11)+" "+a[11]:"";
+qs.push('"'+d+'"');if(sp){qs.push('"'+sp+'"');qs.push(sp)}qs.push(d);if(a!==d)qs.push(a);
+const dg=s=>String(s||"").replace(/\D/g,""),c12=s=>dg(s).replace(/^0+/,"").padStart(12,"0"),w=c12(a);
+const same=u=>{const x=dg(u);if(!x)return false;return c12(x)===w||(x.length<=11&&x.padStart(11,"0")===w.slice(0,11))};
+let n=0;
+for(const s of qs){if(Date.now()-t0>14000||n>=8)break;
+const q=await jget("https://api.ods.od.nih.gov/dsld/v9/search-filter?size=5&q="+encodeURIComponent(s));
+for(const h of hitsOf(q).slice(0,4)){const id=h&&h._id;if(id==null||seen.has(String(id)))continue;seen.add(String(id));
+if(++n>8||Date.now()-t0>14000)break;
+const l=await jget("https://api.ods.od.nih.gov/dsld/v9/label/"+encodeURIComponent(id));if(!l||!l.fullName)continue;
+if(!same(l.upcSku))continue;
+return {source:"NIH DSLD supplement label",url:"https://dsld.od.nih.gov/label/"+id,fields:dsldFields(l)}}}
+return null}
+function ndcVariants(d){const o=[],add=v=>{if(v&&!o.includes(v))o.push(v)};
+if(d.length===11){add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9));add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9,10));add(d.slice(0,5)+"-"+d.slice(5,9))}
+if(d.length===10){add(d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8));add(d.slice(0,4)+"-"+d.slice(4,8)+"-"+d.slice(8));add(d.slice(0,5)+"-"+d.slice(5,9)+"-"+d.slice(9))}
+if(d.length===8){add(d.slice(0,5)+"-"+d.slice(5));add(d.slice(0,4)+"-"+d.slice(4))}
+return o}
+async function fdaLookup(d){const vs=ndcVariants(d);if(!vs.length)return null;let n=0;
+for(const v of vs)for(const fld of ["packaging.package_ndc","product_ndc"]){
+if(++n>6)return null;
+const q=await jget("https://api.fda.gov/drug/ndc.json?limit=1&search="+encodeURIComponent(fld+":\""+v+"\""));
+const r=q&&q.results&&q.results[0];if(!r)continue;
+const ai=(r.active_ingredients||[]).map(x=>(x.name+" "+(x.strength||"")).replace(/\s*\/1\b/g,"").replace(/\s+/g," ").trim());
+return {source:"FDA NDC directory",url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="+encodeURIComponent(r.product_ndc||v),fields:{name:(r.brand_name||r.generic_name||"").trim(),brand:(r.labeler_name||"").trim(),manufacturer:(r.labeler_name||"").trim(),amount:ai.join("; "),ingredients:ai.join("\n"),code:r.product_ndc||""}}}
+return null}
+async function offLookup(d){if(![8,12,13].includes(d.length))return null;
+const q=await jget("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(d)+".json?fields=product_name,generic_name,brands,ingredients_text,serving_size,quantity,manufacturer");
+const p=q&&q.status===1&&q.product;if(!p||typeof p!=="object"||!Object.keys(p).length)return null;const nm=(p.product_name||p.generic_name||"").trim();if(!nm)return null;
+return {source:"Open Food Facts",url:"https://world.openfoodfacts.org/product/"+d,fields:{name:nm,brand:(p.brands||"").split(",")[0].trim(),manufacturer:(p.manufacturer||"").trim(),amount:(p.serving_size||p.quantity||"").trim(),dose:(p.serving_size||"").trim(),ingredients:(p.ingredients_text||"").split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean).slice(0,40).join("\n")}}}
+function upcCk(b){let s=0;for(let i=b.length-1,w=3;i>=0;i--,w=4-w)s+=+b[i]*w;return String((10-s%10)%10)}
+function upcA(d){if(d.length===12)return d;
+if(d.length===13)return d[0]==="0"?d.slice(1):"";
+if(d.length===14)return d.slice(0,2)==="00"?d.slice(2):"";
+if(d.length===8){if(d[0]!=="0")return "";const b=d.slice(1,7),l=b[5];let y;
+if(l==="0"||l==="1"||l==="2")y="0"+b.slice(0,2)+l+"0000"+b.slice(2,5);
+else if(l==="3")y="0"+b.slice(0,3)+"00000"+b.slice(3,5);
+else if(l==="4")y="0"+b.slice(0,4)+"00000"+b[4];
+else y="0"+b.slice(0,5)+"0000"+l;
+const ck=upcCk(y);return ck===d[7]?y+ck:""}
+return ""}
+function upcForms(d){const a=upcA(d),o=[],add=v=>{if(v&&!o.includes(v))o.push(v)};
+if(a){add("0"+a);add(a)}else add(d);if(d.length===14)add(d);return o}
+function ndcFromUpc(d){const a=upcA(d);if(!a||a[0]!=="3"||!gtinOk(a))return "";return a.slice(1,11)}
+const cap=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,300);
+const cutQ=s=>String(s||"").replace(/\s*(questions?\b|questions\s+or\s+comments).*$/i,"").trim();
+const cleanIna=s=>cutQ(cap(s).replace(/^inactive ingredients?:?\s*/i,""));
+const cleanDir=s=>cap(s).replace(/^directions:?\s*/i,"");
+const cleanPur=s=>cap(s).replace(/^purpose:?\s*/i,"");
+function drugFields(r){const o=r.openfda||{},one=k=>cap(Array.isArray(o[k])?o[k][0]:o[k]);
+const act=(r.active_ingredient||[]).map(x=>cap(x).replace(/^(drug facts\s*)?active ingredients?:?\s*/i,"")).filter(Boolean);
+if(!act.length&&!one("brand_name")&&!one("generic_name"))return null;
+const ina=cleanIna((r.inactive_ingredient||[])[0]),dir=cleanDir((r.dosage_and_administration||[])[0]),pur=cleanPur((r.purpose||[])[0]),nm=one("brand_name")||one("generic_name"),br=one("brand_name");
+const f={name:nm,brand:br&&br!==nm?br:"",manufacturer:one("manufacturer_name"),amount:act.join("; "),ingredients:act.join("\n"),other:ina,directions:dir,dose:dir,code:one("product_ndc")};
+if(pur)f.notes="Purpose: "+pur;return f}
+async function drugLabelLookup(d){if(![8,12,13,14].includes(d.length))return null;const t0=Date.now();
+for(const v of upcForms(d)){if(Date.now()-t0>9000)return null;
+const q=await jget("https://api.fda.gov/drug/label.json?limit=1&search="+encodeURIComponent('openfda.upc:"'+v+'"'));
+const r=q&&q.results&&q.results[0];if(!r)continue;const f=drugFields(r);if(!f)continue;
+return {source:"FDA drug label (openFDA)",url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="+encodeURIComponent(String(r.set_id||"")),fields:f}}
+return null}
+function nameScore(q,r){const w=(q.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(x=>x.length>2);if(!w.length)return 0;
+const t=((r.brand_name||"")+" "+(r.generic_name||"")+" "+(r.brand_name_base||"")).toLowerCase();return w.filter(x=>t.includes(x)).length}
+async function drugNameLookup(name){const raw=String(name||"").replace(/["\\]/g," ").replace(/\s+/g," ").trim();
+if(raw.length<3)return null;const w=(raw.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(x=>x.length>2),first=w[0]||"";
+const tries=['brand_name:"'+raw+'"','generic_name:"'+raw+'"'];if(first.length>=4)tries.push("brand_name:"+first+"*","generic_name:"+first+"*");
+let best=null,bs=0;const t0=Date.now();
+for(const s of tries){if(Date.now()-t0>12000)break;
+const q=await jget("https://api.fda.gov/drug/ndc.json?limit=5&search="+encodeURIComponent(s));
+for(const r of ((q&&q.results)||[])){const sc=nameScore(raw,r);if(sc>bs){bs=sc;best=r}}
+if(best&&bs>=w.length)break}
+if(!best)return null;const bn=cap(best.brand_name),gn=cap(best.generic_name);
+const ai=(best.active_ingredients||[]).map(x=>cap(x.name+" "+(x.strength||"")).replace(/\s*\/1\b/g,""));
+const pk=cap(((best.packaging||[])[0]||{}).description);
+const f={name:bn||gn,manufacturer:cap(best.labeler_name),amount:ai.join("; "),ingredients:ai.join("\n"),code:cap(best.product_ndc)};
+const nt=[best.dosage_form?"Form: "+cap(best.dosage_form):"",pk?"Pack: "+pk:""].filter(Boolean).join(". ");if(nt)f.notes=nt;
+return {source:"FDA drug directory (openFDA)",url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="+encodeURIComponent(cap(best.product_ndc)||raw),fields:f}}
+async function look(code){const dig=digitsOf(code===undefined?S.scan.code:code);
+if(!dig){S.scan.msg="Scan or type a barcode first.";S.scan.err=true;return render()}
+if(!S.scan.on){S.scan.msg="Online lookup is off. Tick the box under the barcode to use it.";S.scan.err=true;return render()}
+if(S.scan.busy)return;
+S.scan.busy=true;S.scan.nf=false;S.scan.look=null;S.scan.err=false;S.scan.msg="Looking up "+dig+"…";say(S.scan.msg);if(!S.edit)render();
+let r=null;
+try{const rs=await Promise.all([dig.length>=12?dsldLookup(dig):null,drugLabelLookup(dig),fdaLookup(ndcFromUpc(dig)||dig),offLookup(dig)].map(p=>Promise.resolve(p).catch(()=>null)));r=rs.find(x=>x&&x.fields&&Object.keys(x.fields).length)||null}catch(e){}
+S.scan.busy=false;
+const oc=Object.assign({},S.scan.fields||{},S.scan.front||{});S.scan.result=pipelineResult(r&&r.fields&&Object.keys(r.fields).length?r:null,oc,dig);
+if(r&&r.fields&&Object.keys(r.fields).length){S.scan.look=r;S.scan.msg="Possible match from "+r.source+". Check every field against your product."+(S.scan.result.notes.length?" Careful: "+S.scan.result.notes.join(" "):"")+" (Confidence: "+S.scan.result.confidence_label+".)"}
+else{S.scan.nf=true;S.scan.msg="No product was found for "+dig+" by barcode.";S.scan.err=true}
+say(S.scan.msg);if(!S.edit)render();
+if(r&&r.source==="Open Food Facts"&&r.fields&&r.fields.name)findCands(r.fields.name,r.fields.brand||"",ingRows(r.fields.ingredients||"").map(x=>x.nm),dig)}
+async function drugSearch(){const nm=String(S.scan.dn||"").trim();
+if(nm.length<3){S.scan.msg="Type the drug name from the box first (at least three letters).";S.scan.err=true;say(S.scan.msg);return render()}
+if(!S.scan.on){S.scan.msg="Online lookup is off. Tick the box under the barcode to use it.";S.scan.err=true;say(S.scan.msg);return render()}
+if(S.scan.busy)return;
+S.scan.busy=true;S.scan.look=null;S.scan.err=false;S.scan.msg="Searching the FDA drug directory for “"+nm+"”…";say(S.scan.msg);if(!S.edit)render();
+let r=null;try{r=await drugNameLookup(nm)}catch(e){}
+S.scan.busy=false;
+if(r&&r.fields&&r.fields.name){S.scan.look=r;S.scan.msg="Possible match from "+r.source+". Check every field against your box."}
+else{S.scan.msg="No drug was found for “"+nm+"”. Try the exact name from the front of the box, or fewer words. You can also enter the details by hand.";S.scan.err=true}
+say(S.scan.msg);if(!S.edit)render()}
+let ocrW=null,ocrP=null;
+async function tWorker(){if(ocrW)return ocrW;
+if(!ocrP){ocrP=(async()=>{if(!window.Tesseract)await loadScript("ocr/tesseract.min.js");
+const w=await Tesseract.createWorker("eng",1,{workerPath:"ocr/worker.min.js",corePath:"ocr",langPath:"ocr",cacheMethod:"none",workerBlobURL:false,logger:m=>{if(m.status==="recognizing text")say("Reading text… "+Math.round((m.progress||0)*100)+"%")}});
+ocrW=w;return w})().catch(e=>{ocrP=null;throw e})}
+return ocrP}
+function ocrPrep(src,mode){const long=Math.max(src.width,src.height);let sc=1;
+if(long<1500)sc=Math.min(3,1500/long);if(long*sc>2400)sc=2400/long;
+const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(src.width*sc));cv.height=Math.max(1,Math.round(src.height*sc));
+const ctx=cv.getContext("2d",{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(src,0,0,cv.width,cv.height);
+if(mode==="plain")return cv;
+const im=ctx.getImageData(0,0,cv.width,cv.height),d=im.data,n=cv.width*cv.height,g=new Float32Array(n),hist=new Uint32Array(256);
+for(let i=0;i<n;i++){const v=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;g[i]=v;hist[v|0]++}
+const cut=Math.round(n*0.02);let lo=0,hi=255,acc=0;
+for(let v=0;v<256;v++){acc+=hist[v];if(acc>cut){lo=v;break}}
+acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>cut){hi=v;break}}
+if(hi-lo<25){lo=0;hi=255}
+const span=Math.max(1,hi-lo),out=new Uint8ClampedArray(n);
+for(let i=0;i<n;i++){const v=(g[i]-lo)*255/span;out[i]=v<0?0:v>255?255:v}
+if(mode==="bin"){const h2=new Uint32Array(256);for(let i=0;i<n;i++)h2[out[i]|0]++;
+let sum=0;for(let v=0;v<256;v++)sum+=v*h2[v];let sumB=0,wB=0,best=0,t=127;
+for(let v=0;v<256;v++){wB+=h2[v];if(!wB)continue;const wF=n-wB;if(!wF)break;sumB+=v*h2[v];const mB=sumB/wB,mF=(sum-sumB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>best){best=bt;t=v}}
+for(let i=0;i<n;i++)out[i]=out[i]>t?255:0}
+else if(mode==="local"){const iw=cv.width,ih=cv.height,T=Math.max(24,Math.round(Math.max(iw,ih)/20)),nx=Math.ceil(iw/T),ny=Math.ceil(ih/T),LO=new Float32Array(nx*ny),HI=new Float32Array(nx*ny);
+for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){const hh=new Uint32Array(256),x1=Math.min(iw,(tx+1)*T),y1=Math.min(ih,(ty+1)*T);let c=0;
+for(let y=ty*T;y<y1;y++){const o=y*iw;for(let x=tx*T;x<x1;x++){hh[g[o+x]|0]++;c++}}
+const cut=Math.max(1,Math.round(c*0.06));let lo=0,hi=255,a=0;
+for(let v=0;v<256;v++){a+=hh[v];if(a>cut){lo=v;break}}
+a=0;for(let v=255;v>=0;v--){a+=hh[v];if(a>cut){hi=v;break}}
+if(hi-lo<10){lo=Math.max(0,lo-24);hi=Math.min(255,hi+24)}
+LO[ty*nx+tx]=lo;HI[ty*nx+tx]=hi}
+for(let y=0;y<ih;y++){const fy=y/T-0.5,ty0=Math.max(0,Math.min(ny-1,Math.floor(fy))),ty1=Math.min(ny-1,ty0+1),wy=Math.min(1,Math.max(0,fy-ty0));
+for(let x=0;x<iw;x++){const fx=x/T-0.5,tx0=Math.max(0,Math.min(nx-1,Math.floor(fx))),tx1=Math.min(nx-1,tx0+1),wx=Math.min(1,Math.max(0,fx-tx0));
+const i00=ty0*nx+tx0,i10=ty0*nx+tx1,i01=ty1*nx+tx0,i11=ty1*nx+tx1;
+const lo=LO[i00]*(1-wx)*(1-wy)+LO[i10]*wx*(1-wy)+LO[i01]*(1-wx)*wy+LO[i11]*wx*wy;
+const hi=HI[i00]*(1-wx)*(1-wy)+HI[i10]*wx*(1-wy)+HI[i01]*(1-wx)*wy+HI[i11]*wx*wy;
+const v=(g[y*iw+x]-lo)*255/Math.max(16,hi-lo);out[y*iw+x]=v}}}
+else if(mode==="flat"){const iw=cv.width,ih=cv.height,r=Math.max(10,Math.round(Math.max(iw,ih)*0.06)),I=new Float64Array((iw+1)*(ih+1));
+for(let y=0;y<ih;y++){let rs=0;const row=(y+1)*(iw+1),prev=y*(iw+1);for(let x=0;x<iw;x++){rs+=g[y*iw+x];I[row+x+1]=I[prev+x+1]+rs}}
+for(let y=0;y<ih;y++){const y0=Math.max(0,y-r),y1=Math.min(ih,y+r+1);
+for(let x=0;x<iw;x++){const x0=Math.max(0,x-r),x1=Math.min(iw,x+r+1),ar=Math.max(1,(x1-x0)*(y1-y0));
+const bg=(I[y1*(iw+1)+x1]-I[y0*(iw+1)+x1]-I[y1*(iw+1)+x0]+I[y0*(iw+1)+x0])/ar;
+const v=255*g[y*iw+x]/Math.max(30,bg);out[y*iw+x]=v}}}
+else{const cp=Float32Array.from(out);for(let y=1;y<cv.height-1;y++)for(let x=1;x<cv.width-1;x++){const i=y*cv.width+x;const v=5*cp[i]-cp[i-1]-cp[i+1]-cp[i-cv.width]-cp[i+cv.width];out[i]=v<0?0:v>255?255:v}}
+for(let i=0;i<n;i++){const v=out[i];d[i*4]=v;d[i*4+1]=v;d[i*4+2]=v}
+ctx.putImageData(im,0,0);return cv}
+function ocrLines(data){if(Array.isArray(data.lines)&&data.lines.length)return data.lines;const out=[];
+for(const b of (data.blocks||[]))for(const p of (b.paragraphs||[]))for(const l of (p.lines||[]))out.push(l);return out}
+function rot(src,deg){const cv=document.createElement("canvas");
+if(deg===90||deg===270){cv.width=src.height;cv.height=src.width}else{cv.width=src.width;cv.height=src.height}
+const g=cv.getContext("2d");g.translate(cv.width/2,cv.height/2);g.rotate(deg*Math.PI/180);g.drawImage(src,-src.width/2,-src.height/2);return cv}
+async function ocrPass(w,src,mode,psm){const cv=ocrPrep(src,mode);
+try{await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1",user_defined_dpi:"300"})}catch(e){}
+let d=null;try{d=await w.recognize(cv)}catch(e){return null}
+const data=(d&&d.data)||{},text=String(data.text||"").replace(/\u00a0/g," ").trim();
+const chars=text.replace(/\s/g,"").length,conf=typeof data.confidence==="number"?data.confidence:0;
+const lay=[];try{for(const l of ocrLines(data)){const bb=l.bbox||{};lay.push({t:(l.text||"").trim(),c:l.confidence||0,h:(bb.y1-bb.y0)||0,y0:bb.y0||0,x0:bb.x0||0,x1:bb.x1||0,bl:l.baseline||null})}}catch(e){}
+const ls=lay.filter(x=>x.t);return {text,chars,confidence:conf,score:chars?conf*Math.log(1+chars)*Math.log(1+Math.max(1,ls.length)):0,mode,lines:ls}}
+function rotAny(src,deg){const a=deg*Math.PI/180,co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a));
+const cv=document.createElement("canvas");cv.width=Math.ceil(src.width*co+src.height*si);cv.height=Math.ceil(src.width*si+src.height*co);
+const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.translate(cv.width/2,cv.height/2);g.rotate(a);g.drawImage(src,-src.width/2,-src.height/2);return cv}
+function cropUp(src){const cw=Math.round(src.width*0.62),ch=Math.round(src.height*0.62),x=Math.round((src.width-cw)/2),y=Math.round((src.height-ch)/2);
+const sc=Math.min(3,1900/Math.max(cw,ch)),cv=document.createElement("canvas");cv.width=Math.round(cw*sc);cv.height=Math.round(ch*sc);
+const g=cv.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(src,x,y,cw,ch,0,0,cv.width,cv.height);return cv}
+function skewAngle(src){const W=Math.min(520,src.width),H=Math.max(1,Math.round(src.height*W/src.width));
+const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(src,0,0,W,H);
+const d=g.getImageData(0,0,W,H).data,n=W*H,gray=new Uint8Array(n);let lo=255,hi=0;
+for(let i=0;i<n;i++){const v=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;gray[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
+if(hi-lo<40)return 0;const th=(lo*2+hi)/3,ink=[];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(gray[y*W+x]<th)ink.push(x,y);
+if(ink.length<400)return 0;
+let bestA=0,bestS=-1;const sums=new Float64Array(H*2);
+for(let a=-10;a<=10;a+=0.5){const t=Math.tan(a*Math.PI/180);sums.fill(0);
+for(let k=0;k<ink.length;k+=2){const yy=Math.round(ink[k+1]+ink[k]*t);if(yy>=0&&yy<sums.length)sums[yy]++}
+let s=0;for(let i=0;i<sums.length;i++)s+=sums[i]*sums[i];if(s>bestS){bestS=s;bestA=a}}
+return bestA}
+async function runOCR(src,opts){opts=opts||{};const P=opts.table?"6":"11";const w=await tWorker();let best=null,extra=null;const all=[];
+const keep=r=>{if(!r)return;all.push(r);if(!best||r.score>best.score)best=r},keepX=r=>{if(r&&(!extra||r.score>extra.score))extra=r};
+const p1=await ocrPass(w,src,"sharp","11");keep(p1);
+const p2=await ocrPass(w,src,"flat","11");keep(p2);
+if(opts.table){keep(await ocrPass(w,src,"flat","6"));keep(await ocrPass(w,src,"sharp","6"))}
+const slopeOf=r=>{const s=[];for(const l of (r&&r.lines)||[]){const b=l.bl;if(!b||!b.has_baseline)continue;const dx=b.x1-b.x0;if(Math.abs(dx)<40)continue;s.push((b.y1-b.y0)/dx)}if(s.length<6)return 0;s.sort((a,b)=>a-b);return s[s.length>>1]};
+let ang=skewAngle(src);
+if(Math.abs(ang)<2){const a2=-Math.atan(slopeOf(p1.lines.length>3?p1:p2))*180/Math.PI;if(Math.abs(a2)>=2)ang=Math.round(a2*2)/2}
+if(!best||best.chars<520||best.confidence<94){keep(await ocrPass(w,src,"bin",P));keep(await ocrPass(w,src,"local",P))}
+if(Math.abs(ang)>=2){const rv=rotAny(src,ang);keep(await ocrPass(w,rv,"flat",P));keep(await ocrPass(w,rv,"local",P))}
+if(!best||best.chars<60||best.confidence<55){keep(await ocrPass(w,rot(src,90),"sharp","11"));keep(await ocrPass(w,rot(src,270),"bin","11"))}
+if(!best||best.chars<80)keep(await ocrPass(w,src,"plain","6"));
+if(!best)throw new Error("ocr-failed");
+const amtRows=(best.text.match(/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|kg|ml|iu|g|%)\b/gi)||[]).length;
+if(!opts.table&&!opts.front&&(amtRows<2||best.confidence<60)){const cr=cropUp(src);keepX(await ocrPass(w,cr,"flat","11"));keepX(await ocrPass(w,cr,"sharp","11"))}
+if(all.length>1&&!opts.front){const rowsOf=r=>{try{const f=parseLabel(r.text,"supp",r.lines,"");return f.ingredients?f.ingredients.split("\n").filter(Boolean).length:0}catch(e){return 0}};
+let pick=best,pRows=rowsOf(best);
+for(const r of all){if(r===best||r.score<best.score*0.7)continue;const n=rowsOf(r);if(n>pRows||(n===pRows&&r.score>pick.score)){pick=r;pRows=n}}
+best=pick}
+// amounts that only one read produced (typical when glare or noise eats digits) are flagged for the user to check
+best.unsure=[];if(all.length>2&&!opts.front){const am=t=>new Set((fixOcr(t).match(/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|kg|ml|iu|g|%)(?![A-Za-z])/gi)||[]).map(x=>x.toLowerCase().replace(/\s+/g,"")));const bs=am(best.text),oth=all.filter(r=>r!==best&&r.chars>=40).map(r=>am(r.text));if(oth.length>=2)best.unsure=[...bs].filter(a=>parseFloat(a)===0||oth.filter(o=>o.has(a)).length*2<oth.length)}
+best.extra=extra?extra.text:"";return best}
+function sharpness(cv){const W=Math.min(320,cv.width),H=Math.max(2,Math.round(cv.height*W/cv.width)),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(cv,0,0,W,H);const d=g.getImageData(0,0,W,H).data;let s=0;
+for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=(y*W+x)*4,j=i+4,k=i+W*4,a=d[i]*.3+d[i+1]*.59+d[i+2]*.11,b=d[j]*.3+d[j+1]*.59+d[j+2]*.11,e=d[k]*.3+d[k+1]*.59+d[k+2]*.11;s+=(a-b)*(a-b)+(a-e)*(a-e)}
+return s/(W*H)}
+async function grabFrame(v,role){const [gx,gy,gw,gh]=GUIDE[role]||GUIDE.facts,vw=v.videoWidth,vh=v.videoHeight,sx=Math.round(vw*gx),sy=Math.round(vh*gy),sw=Math.round(vw*gw),sh=Math.round(vh*gh);let best=null,bs=-1;
+for(let i=0;i<4;i++){const c=document.createElement("canvas");c.width=sw;c.height=sh;c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,sw,sh);const s=sharpness(c);if(s>bs){bs=s;best=c}if(i<3)await new Promise(r=>setTimeout(r,140))}
+return best}
+function confMsg(c){if(!c)return "";if(c<55)return "The read looks unreliable (about "+Math.round(c)+"% confidence). Retake it closer, flatter and with less glare, or type the text. Check every word.";if(c<80)return "Read with some doubt (about "+Math.round(c)+"% confidence). Check every line, or retake it with more light and less glare.";return ""}
+function parseFront(lay){
+const MARK=/^(dietary\s+supplement|supplement\b|non[\s-]?gmo|gluten|vegan|vegetarian|soy\b|dairy|capsules?\b|tablets?\b|softgels?\b|gummies|count\b|net\s|supports?\b|promotes?\b|helps?\b|new\b|usp\b|made\s|manufactured|distributed|for\s+adults|veggie\b|\d+\s*(ct|count|capsules?|tablets?|softgels?|servings?)\b)/i;
+const FORM=/vitamin|mineral|complex|oil|extract|acid|zinc|iron|magnesium|calcium|omega|probiotic|melatonin|collagen|protein|fish|turmeric|ashwagandha|\bd3\b|\bb12\b|\bb6\b|\d+\s*(mg|mcg|iu|g)\b/i;
+const POT=/^\d[\d,.]*\s*(mg|mcg|iu|g|ml|billion|cfu)\b/i;
+const L=(lay||[]).map(x=>({t:String(x.t||"").replace(/\s+/g," ").trim(),h:x.h||0,y:x.y0||0,c:x.c||0})).filter(x=>{if(x.t.length<3||x.t.length>50||x.c<40)return false;const a=(x.t.match(/[A-Za-z]/g)||[]).length;return ((a/x.t.length>=0.7&&/[A-Za-z]{3}/.test(x.t))||POT.test(x.t))&&!MARK.test(x.t)});
+if(!L.length)return null;
+L.sort((a,b)=>a.y-b.y);
+const G=[];for(const x of L){const g=G[G.length-1];if(g&&Math.abs(x.h-g.h)<=Math.max(g.h,x.h)*.18&&x.y-g.y1<=Math.max(g.h,x.h)*1.6){g.t+=" "+x.t;g.h=(g.h*g.n+x.h)/(g.n+1);g.n++;g.y1=x.y+x.h}else G.push({t:x.t,h:x.h,n:1,y0:x.y,y1:x.y+x.h})}
+const big=G.filter(g=>!POT.test(g.t)).sort((a,b)=>b.h-a.h);
+if(!big.length)return null;
+const wc=s=>s.split(/\s+/).length,brandish=s=>wc(s)<=3&&!FORM.test(s),clean=s=>s.replace(/[^\w)%\].]+$/,"").replace(/^[^\w(]+/,"").trim();
+let nm=big[0],brand="";
+const rest=big.slice(1,4);
+if(brandish(nm.t)){const alt=rest.find(g=>!brandish(g.t)&&/[A-Za-z]{4}/.test(g.t));if(alt){brand=nm.t;nm=alt}}
+else{const br=rest.find(g=>brandish(g.t));if(br)brand=br.t}
+let name=nm.t;
+const pot=G.find(g=>g!==nm&&POT.test(g.t)&&Math.abs(g.y0-nm.y1)<=nm.h*1.5);if(pot)name+=" "+pot.t;
+return {name:clean(name),brand:clean(brand)}}
+async function labelScan(cv,role){S.scan.ocrBusy=true;S.scan.lerr=false;S.scan.lmsg="";S.scan.ocrRole=role;try{const pp=packPhoto(cv,cv.width,cv.height);if(role==="front")S.scan.frontData=pp;else S.scan.imgData=pp}catch(e){}
+if(role==="facts"){if(S.scan.img)URL.revokeObjectURL(S.scan.img);S.scan.img=null;await new Promise(r=>cv.toBlob(b=>{if(b)S.scan.img=URL.createObjectURL(b);r()},"image/jpeg",.9))}
+say("Reading the "+(role==="front"?"front of the bottle":"Supplement Facts box")+"…");render();
+try{const d=await runOCR(cv,role==="front"?{front:true}:{table:true}),txt=String(d.text||"").trim();
+if(!txt){S.scan.lmsg="No text was found. Move closer, avoid glare, and keep the label flat and level.";S.scan.lerr=true}
+else if(role==="front"){S.scan.front=parseFront(d.lines||[]);
+if(!(S.scan.front&&(S.scan.front.name||S.scan.front.brand))){S.scan.front=null;S.scan.lmsg="Couldn’t pick out a product name. Try again closer, or type it on the next screen.";S.scan.lerr=true}
+else S.scan.lmsg="Name read. Check it below."}
+else{S.scan.txt=txt;S.scan.lay=d.lines&&d.lines.length?d.lines:null;S.scan.x=d.extra||"";S.scan.fields=parseLabel(txt,"supp",S.scan.lay,S.scan.x);
+const cm=confMsg(d.confidence),us=d.unsure&&d.unsure.length?"Check these amounts against the bottle, because they changed between reads: "+d.unsure.slice(0,6).join(", ")+".":"";S.scan.unsure=d.unsure||[];S.scan.lmsg=(cm||"Label read. Check each field below.")+(us?" "+us:"");S.scan.lerr=!!(cm||us);
+if(!S.scan.code){const bc=await zxDecode(cv);if(bc){S.scan.code=bc;S.scan.lmsg+=" A barcode was also found in the photo and will be saved with the item."}}}}
+catch(e){S.scan.lerr=true;S.scan.lmsg=(e&&(e.message==="missing"||e.message==="novendor"))?"The text reader could not load. Run start.py once to download it, or type the label text below.":"The text reader could not run on this photo. Try a closer photo, or type the label text below."}
+S.scan.ocrBusy=false;say(S.scan.lmsg);render();const el=$("#lres");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"});
+if(S.scan.fields||S.scan.front)autoMatch()}
+async function dl(n,t,m){const b=t instanceof Blob?t:new Blob([t],{type:m});try{const d=window.claude&&claude.use?await claude.use("downloads"):null;if(d)await d.save({filename:n,data:b});else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click()}say("Saved "+n+".")}catch(e){say("The file wasn’t saved"+(e&&e.code?" ("+e.code+")":"")+".")}}
+function useDraft(c,f,prov){const it=blank(c);Object.assign(it.f,f);attachScanPhotos(it);Object.keys(f).forEach(k=>it.p[k]=prov);S.edit=it;render();window.scrollTo(0,0)}
+function setCode(c){const d=String(c||"").replace(/\D/g,"");if(!d)return;
+S.scan.code=d;S.scan.res={digits:d,valid:[8,10,11,12,13,14].includes(d.length),ck:d.length>7&&gtinOk(d),m:REF.find(r=>r.code.padStart(14,"0")===d.padStart(14,"0"))};
+S.scan.err=false;S.scan.look=null;S.scan.nf=false;S.scan.msg=S.scan.on?"Barcode read. Looking it up…":"Barcode read. Online lookup is off.";render();
+if(S.scan.on)look(d)}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="sn"){e.preventDefault();const b=document.querySelector('[data-a="snlook"]');if(b)b.click()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,it=S.items.find(i=>i.id===id);
+if(a==="go")return go(b.dataset.t);
+if(a==="ask"){if(!S.items.length&&!S.scan.img)return reset();S.clr=true;return render()}
+if(a==="clear")return reset();if(a==="keep"){S.clr=false;return render()}
+if(a==="noguide"){S.guide=false;return render()}
+if(a==="add"){S.edit=blank(b.dataset.c);return render()}
+if(a==="cancel"){S.edit=null;return render()}
+if(a==="edit"){S.edit=it;return render()}
+if(a==="rev"){it.reviewed=today();say("Review date updated. The status was not changed.");return render()}
+if(a==="arch"){it.archived=!it.archived;return render()}
+if(a==="del"){if(S.del===id){S.items=S.items.filter(i=>i.id!==id);S.del=null}else S.del=id;return render()}
+if(a==="sort"){S.asc=!S.asc;return render()}
+if(a==="dsearch"){S.q=$("#dq").value;return go("inv")}
+if(a==="sample"){S.items=[{n:"Demo Lisinopril-like tablet",c:"rx",f:{name:"Sample Heart Tablet (fictional)",amount:"10 mg",directions:"As entered by the user",frequency:"Once daily",time:"Morning"}},{n:"",c:"supp",f:{name:"Sample Vitamin D3 (fictional)",brand:"Demo Brand",amount:"1 softgel",ingredients:"Vitamin D3 25 mcg",frequency:"Daily"}},{n:"",c:"supp",f:{name:"Sample Ginkgo Capsule (fictional)",brand:"Demo Brand",amount:"1 capsule",ingredients:"Ginkgo leaf extract 60 mg"}}].map(x=>{const i=blank(x.c);Object.assign(i.f,x.f);Object.keys(x.f).forEach(k=>i.p[k]="Unverified");i.sample=true;i.isNew=false;return i});S.noticed=true;return render()}
+if(a==="check"){const v=$("#bc").value;if(!String(v).replace(/\D/g,"")){S.scan.msg="Type the number under the bars first.";S.scan.err=true;return render()}return setCode(v)}
+if(a==="lookup"){S.scan.on=true;const v=$("#bc");if(v)S.scan.code=v.value;return look()}
+if(a==="phdel"){const e0=S.edit;if(e0&&e0.img){delete e0.img[b.dataset.k];const h0=$("#photos");if(h0)h0.innerHTML=photosHtml(e0);say("Photo removed.")}return}
+if(a==="dnlook"){const v=$("#dn");if(v)S.scan.dn=v.value;return drugSearch()}
+if(a==="snlook"){const v=$("#sn");if(v)S.scan.sn=v.value;const t=String(S.scan.sn||"").trim();if(t.length<3||!toks(t).length){S.scan.cands=[];S.scan.cmsg="Type the brand and product name first, for example “Nature Made Vitamin D3”.";return render()}return findCands(t,"",[],S.scan.code)}
+if(a==="focusname"){const v=$("#sn");if(v){v.focus();if(v.scrollIntoView)v.scrollIntoView({block:"center"})}return}
+if(a==="usecand"){const c=(S.scan.cands||[])[+b.dataset.i];if(!c)return;const it=blank("supp"),src=Object.assign({},c.fields);attachScanPhotos(it);if(!src.code&&S.scan.code)src.code=digitsOf(S.scan.code);
+const KEYS=FIELDS.map(x=>x[0]);Object.keys(src).forEach(k=>{const v=String(src[k]||"").trim();if(v&&KEYS.includes(k)){it.f[k]=v;it.p[k]="Found in the NIH Dietary Supplement Label Database"}});
+it.status="Needs verification";S.edit=it;S.scan.cands=null;render();window.scrollTo(0,0);return}
+if(a==="useLook"){const src=S.scan.look&&S.scan.look.fields;if(!src)return;const it=blank(b.dataset.c);attachScanPhotos(it);
+const KEYS=FIELDS.map(x=>x[0]);
+Object.keys(src).forEach(k=>{const v=String(src[k]||"").trim();if(v&&KEYS.includes(k)){it.f[k]=v;it.p[k]="Found in a public product database"}});
+if(!it.f.code&&S.scan.res){it.f.code=S.scan.res.digits;it.p.code="Found in a public product database"}
+it.status="Needs verification";S.edit=it;S.scan.look=null;render();window.scrollTo(0,0);return}
+if(a==="cam"){stopCam();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.scan.msg="This browser or page doesn’t allow camera access. Use “Take photo of barcode” below, or type the number.";return render()}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:"continuous"}]})}catch{}S.scan.cam=true;S.scan.msg="";render();const v=$("#vid");v.srcObject=stream;await v.play();const cv=document.createElement("canvas"),votes={};timer=setInterval(async()=>{if(!v.videoWidth||camBusy)return;camBusy=true;try{const sc=Math.min(1,720/v.videoWidth);cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);const c=await decodeAny(cv);if(c){const g=normGtin(c),key=g.digits||c;votes[key]=(votes[key]||0)+1;if(votes[key]>=(g.valid?2:3)){stopCam();setCode(c)}}}finally{camBusy=false}},400)}catch{stopCam();S.scan.msg="The camera couldn’t be opened. Your browser may have blocked it, or this page’s host may not allow camera use. Use “Take photo of barcode” below, or type the number.";render()}return}
+if(a==="stopcam"){stopCam();return render()}
+if(a==="usematch"){const m=S.scan.res.m;return useDraft(m.cat,{...m.f,code:m.code},"Verified local product reference")}
+if(a==="manual"){S.edit=blank("supp");if(S.scan.res){S.edit.f.code=S.scan.res.digits;S.edit.p.code="Extracted from a label"}return render()}
+if(a==="lcam"){const role=b.dataset.r||"facts";stopCam();
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.scan.lmsg="This browser or page doesn’t allow camera access. Use “Use a photo” instead.";S.scan.lerr=true;return render()}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}}});
+try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:"continuous"}]})}catch{}
+S.scan.lcam=role;S.scan.lmsg="";render();const v=$("#lvid");v.srcObject=stream;await v.play();const g=$(".gv");if(g&&g.scrollIntoView)g.scrollIntoView({block:"center"})}
+catch{stopCam();S.scan.lmsg="The camera couldn’t be opened. Allow camera access for this page, or use “Use a photo” instead.";S.scan.lerr=true;render()}return}
+if(a==="lsnap"){const v=$("#lvid"),role=S.scan.lcam;if(!v||!v.videoWidth||!role)return;const cv=await grabFrame(v,role);stopCam();return labelScan(cv,role)}
+if(a==="useScan"){const c=b.dataset.c||"supp",f=c==="rx"?parseLabel(S.scan.txt||"","rx",S.scan.lay,S.scan.x):Object.assign({},S.scan.fields||{}),fr=S.scan.front;
+if(fr){if(fr.name)f.name=fr.name;if(fr.brand)f.brand=fr.brand}
+if(!f.code&&S.scan.code)f.code=digitsOf(S.scan.code);
+Object.keys(f).forEach(k=>{if(!String(f[k]||"").trim())delete f[k]});
+if(!Object.keys(f).length){S.scan.lmsg="Nothing could be filled in. Please enter the details by hand.";S.scan.lerr=true;return render()}
+return useDraft(c,f,"Extracted from a label")}
+if(a==="parse"){const t=($("#lt")||{}).value||"";S.scan.txt=t;if(!t.trim()){say("Type or paste the label text first.");return render()}
+const f=parseLabel(t,b.dataset.c,S.scan.lay,S.scan.x);if(S.scan.front){if(S.scan.front.name)f.name=S.scan.front.name;if(S.scan.front.brand)f.brand=S.scan.front.brand}const n=Object.keys(f).length;
+if(!n){S.scan.msg="No fields could be identified. Please enter details by hand.";S.scan.err=true;say(S.scan.msg);return render()}
+if(!f.code&&S.scan.res)f.code=S.scan.res.digits;
+say("Found "+n+" field(s). Check each one against the pack.");return useDraft(b.dataset.c,f,"Extracted from a label")}
+if(a==="libgo"){S.lq=b.dataset.q;return go("lib")}
+if(a==="libq"){S.lq=b.dataset.q;return render()}
+if(a==="exp"){const f=b.dataset.f;if(f==="pdf")return dl("report.pdf",pdf(repData(S.rep,false),reportPhotos()));if(f==="xlsx")return dl("inventory.xlsx",xlsx());return dl("report."+f,f==="csv"?csv():repData(S.rep,f==="md"),f==="csv"?"text/csv":"text/plain")}
+if(a==="copy"){const t=repData(S.rep,false);try{await navigator.clipboard.writeText(t);say("Summary copied.")}catch{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch{}x.remove();say(ok?"Summary copied.":"Copying was blocked. Select the preview text and copy it by hand.")}}});
+document.addEventListener("submit",e=>{if(e.target.id!=="ef")return;e.preventDefault();const it=S.edit,fd=new FormData(e.target),first=!S.items.length&&it.isNew;
+const src=String(fd.get("src")||""),base=domSrc(it);
+FIELDS.forEach(([k])=>{const v=(fd.get("f_"+k)||"").trim();it.f[k]=v;
+if(!v)it.p[k]="Not available";
+else if(src&&src!=="Not available"&&src!==base)it.p[k]=src;
+else if(!it.p[k]||it.p[k]==="Not available")it.p[k]=(!src||src==="Not available")?"Entered manually":src});
+it.status=fd.get("st");it.reviewed=fd.get("rv")||"";if(it.isNew){it.isNew=false;S.items.push(it)}
+if(first)S.noticed=true;S.edit=null;const d=dups(it);say(d.length?"Saved. This looks similar to an existing item; please review for duplicates.":"Item saved.");render()});
+document.addEventListener("input",e=>{const t=e.target.id;if(t==="q"){S.q=e.target.value;$("#list").innerHTML=listHtml()}if(t==="lq"){S.lq=e.target.value;$("#libl").innerHTML=libHtml()}if(t==="bc")S.scan.code=e.target.value;if(t==="dn")S.scan.dn=e.target.value;if(t==="lt"){S.scan.txt=e.target.value;S.scan.lay=null;S.scan.x="";S.scan.fields=null}});
+document.addEventListener("change",async e=>{const t=e.target.id;if(t==="fc"){S.cat=e.target.value;$("#list").innerHTML=listHtml()}
+if(t==="fa"){S.arch=e.target.checked;$("#list").innerHTML=listHtml()}if(t==="rt"){S.rep=e.target.value;render()}
+if(t==="lk"){S.scan.on=e.target.checked;render();if(S.scan.on&&S.scan.res)look(S.scan.res.digits);return}
+const file=e.target.files&&e.target.files[0];if(!file)return;
+if(t==="ph_front"||t==="ph_facts"){const k=t.slice(3),it0=S.edit;if(!it0)return;try{const bm=await createImageBitmap(file);it0.img=it0.img||{};it0.img[k]=packPhoto(bm,bm.width,bm.height);e.target.value="";say(photoTitle(it0,k)+" saved to this item.")}catch(err){say("That photo couldn’t be opened. Try another photo.")}const h0=$("#photos");if(h0)h0.innerHTML=photosHtml(it0);return}
+if(t==="limg"||t==="limg2"){try{const bm=await createImageBitmap(file),sc=Math.min(1,2600/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);e.target.value="";return labelScan(cv,t==="limg2"?"front":"facts")}catch(err){S.scan.lmsg="That photo couldn’t be opened. Try another photo.";S.scan.lerr=true;return render()}}
+if(t==="bimg"||t==="bimg2"){try{const bm=await createImageBitmap(file),sc=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext("2d",{willReadFrequently:true}).drawImage(bm,0,0,cv.width,cv.height);let c=await zxDecode(cv);if(!c)c=decodeCanvas(cv);if(!c&&"BarcodeDetector"in window){try{const r=await new BarcodeDetector().detect(bm);if(r[0])c=String(r[0].rawValue).replace(/\D/g,"")}catch{}}if(c)return setCode(c);S.scan.msg="No barcode was found. Try a sharp, close photo with the bars filling most of the width and no glare, or type the number."}catch(e){S.scan.msg="That photo couldn’t be opened. Try another photo or type the number."}render()}});
+addEventListener("pagehide",()=>stopCam());
+render();
+</script></body></html>
